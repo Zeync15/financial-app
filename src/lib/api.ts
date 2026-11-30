@@ -750,7 +750,9 @@ async function updateRecurring(id: string, b: Body) {
   );
 }
 async function runDueRecurring() {
-  const posted = unwrap(await supabase.rpc("run_due_recurring")) as number;
+  // Pass the device's local date: the DB's current_date is UTC, which would
+  // hold back items due "today" until the UTC day catches up.
+  const posted = unwrap(await supabase.rpc("run_due_recurring", { p_today: today() })) as number;
   return { posted };
 }
 
