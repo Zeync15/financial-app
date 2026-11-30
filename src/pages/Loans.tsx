@@ -12,6 +12,8 @@ import {
 } from "@ant-design/icons";
 import { api } from "@/lib/api";
 import EmptyState from "@/components/common/EmptyState";
+import PrivacyToggle from "@/components/common/PrivacyToggle";
+import { MASK, amountsHidden, maskMoney, useAmountsHidden } from "@/lib/privacy";
 import { useIsMobile } from "@/hooks/useIsMobile";
 import { useFabAction } from "@/hooks/useFabAction";
 import { EmojiIconDot } from "@/components/common/CategoryIcon";
@@ -82,6 +84,7 @@ const PAYMENT_OPTS = [
 ];
 
 function fmt(n: number) {
+  if (amountsHidden()) return MASK;
   return n.toLocaleString(undefined, {
     minimumFractionDigits: 2,
     maximumFractionDigits: 2,
@@ -563,7 +566,7 @@ function AddLoanModal({
         onDanger={editing ? onDelete : undefined}
         confirm={
           editing
-            ? { title: "Delete this loan?", content: `${editing.name}, with RM ${Math.abs(Number(editing.remainingBalance)).toLocaleString("en-MY", { minimumFractionDigits: 2, maximumFractionDigits: 2 })} still to pay, will be removed with its schedule. This can’t be undone.` }
+            ? { title: "Delete this loan?", content: maskMoney(`${editing.name}, with RM ${Math.abs(Number(editing.remainingBalance)).toLocaleString("en-MY", { minimumFractionDigits: 2, maximumFractionDigits: 2 })} still to pay, will be removed with its schedule. This can’t be undone.`) }
             : undefined
         }
       />
@@ -749,6 +752,8 @@ export default function Loans() {
   const [eventsLoan, setEventsLoan] = useState<Loan | null>(null);
   const [scheduleNonce, setScheduleNonce] = useState(0);
   const isMobile = useIsMobile();
+  // Re-render on a hide-amounts flip (fmt reads the flag directly).
+  useAmountsHidden();
   const navigate = useNavigate();
   const location = useLocation();
   // `/loans/new` routes here too — open the form drawer/modal and navigate
@@ -1055,12 +1060,15 @@ export default function Loans() {
         <h1 className="h1" style={{ fontSize: isMobile ? 22 : 26 }}>
           Loans
         </h1>
-        {!isMobile && (
-          <button className="btn-primary-emerald" onClick={openAdd}>
-            <PlusOutlined />
-            Add Loan
-          </button>
-        )}
+        <div className="titlebar-actions">
+          <PrivacyToggle />
+          {!isMobile && (
+            <button className="btn-primary-emerald" onClick={openAdd}>
+              <PlusOutlined />
+              Add Loan
+            </button>
+          )}
+        </div>
       </div>
 
       {loans.length === 0 ? (

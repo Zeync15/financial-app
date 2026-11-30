@@ -1,6 +1,6 @@
 import { useState, useEffect, useRef } from "react";
 import { useNavigate, useLocation, Outlet } from "react-router-dom";
-import { Layout, Menu } from "antd";
+import { Layout, Menu, Modal } from "antd";
 import type { MenuProps } from "antd";
 import {
   DashboardOutlined,
@@ -16,7 +16,9 @@ import {
   UserOutlined,
   LogoutOutlined,
   SafetyOutlined,
+  EyeInvisibleOutlined,
 } from "@ant-design/icons";
+import PrivacySettings from "@/components/common/PrivacySettings";
 import { useSession, signOut } from "@/lib/auth-client";
 import { api } from "@/lib/api";
 import { useIsMobile } from "@/hooks/useIsMobile";
@@ -50,6 +52,7 @@ const topMenuItems: MenuProps["items"] = [
 
 export default function DashboardLayout() {
   const [collapsed, setCollapsed] = useState(false);
+  const [privacyOpen, setPrivacyOpen] = useState(false);
   const navigate = useNavigate();
   const location = useLocation();
   const { data: session } = useSession();
@@ -112,6 +115,7 @@ export default function DashboardLayout() {
       label: session?.user?.name ?? "User",
       disabled: true,
     },
+    { key: "privacy", icon: <EyeInvisibleOutlined />, label: "Privacy" },
     { key: "signout", icon: <LogoutOutlined />, label: "Sign Out" },
     {
       key: "collapse",
@@ -121,7 +125,8 @@ export default function DashboardLayout() {
   ];
 
   const handleBottomMenuClick: MenuProps["onClick"] = ({ key }) => {
-    if (key === "signout") handleSignOut();
+    if (key === "privacy") setPrivacyOpen(true);
+    else if (key === "signout") handleSignOut();
     else if (key === "collapse") setCollapsed((c) => !c);
   };
 
@@ -262,6 +267,27 @@ export default function DashboardLayout() {
           <Outlet />
         </Content>
       </Layout>
+
+      <Modal
+        open={privacyOpen}
+        onCancel={() => setPrivacyOpen(false)}
+        title={
+          <span className="flex items-center gap-2">
+            <EyeInvisibleOutlined /> Privacy
+          </span>
+        }
+        width={480}
+        footer={
+          <button className="btn-pill btn-primary" onClick={() => setPrivacyOpen(false)}>
+            Done
+          </button>
+        }
+      >
+        <PrivacySettings />
+        <div style={{ color: "var(--t3)", fontSize: 13, marginTop: 8, padding: "0 10px" }}>
+          Saved on this computer only. The eye at the top of every page shows or hides amounts at any time.
+        </div>
+      </Modal>
     </Layout>
   );
 }
