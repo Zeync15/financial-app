@@ -13,6 +13,8 @@ import CategoryIcon from "@/components/common/CategoryIcon";
 import CategoryGrid from "@/components/common/CategoryGrid";
 import EmptyState from "@/components/common/EmptyState";
 import { DEFAULT_CATEGORY_COLOR } from "@/lib/categoryIcons";
+import { MASK, amountsHidden, useAmountsHidden } from "@/lib/privacy";
+import PrivacyToggle from "@/components/common/PrivacyToggle";
 import {
   Modal,
   FormBody,
@@ -63,6 +65,7 @@ interface CategoryLite {
 }
 
 function fmt(n: number) {
+  if (amountsHidden()) return MASK;
   return n.toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 });
 }
 
@@ -377,6 +380,7 @@ export default function RecurringTransactions() {
   const navigate = useNavigate();
   const location = useLocation();
   const wantsNew = location.pathname.endsWith("/recurring/new");
+  useAmountsHidden(); // re-render when the eye flips
 
   const load = () => {
     setLoading(true);
@@ -500,12 +504,15 @@ export default function RecurringTransactions() {
         <h1 className="h1" style={{ fontSize: isMobile ? 22 : 26 }}>
           Recurring
         </h1>
-        {!isMobile && (
-          <button className="btn-primary-emerald" onClick={openAdd}>
-            <PlusOutlined />
-            Add Recurring
-          </button>
-        )}
+        <div className="titlebar-actions">
+          <PrivacyToggle />
+          {!isMobile && (
+            <button className="btn-primary-emerald" onClick={openAdd}>
+              <PlusOutlined />
+              Add Recurring
+            </button>
+          )}
+        </div>
       </div>
 
       {items.length === 0 ? (

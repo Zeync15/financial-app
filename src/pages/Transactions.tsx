@@ -18,6 +18,8 @@ import { useIsMobile } from "@/hooks/useIsMobile";
 import { useFabAction } from "@/hooks/useFabAction";
 import CategoryIcon from "@/components/common/CategoryIcon";
 import { DEFAULT_CATEGORY_COLOR, isVeryDark } from "@/lib/categoryIcons";
+import { MASK, amountsHidden, useAmountsHidden } from "@/lib/privacy";
+import PrivacyToggle from "@/components/common/PrivacyToggle";
 import AddTransactionForm, {
   type EditableTransaction,
 } from "@/components/transactions/AddTransactionForm";
@@ -45,6 +47,7 @@ interface CategoryLite {
 type Direction = "all" | "in" | "out";
 
 function fmt(n: number) {
+  if (amountsHidden()) return MASK;
   return n.toLocaleString(undefined, {
     minimumFractionDigits: 2,
     maximumFractionDigits: 2,
@@ -169,6 +172,7 @@ function TxRow({
 }
 
 export default function Transactions() {
+  useAmountsHidden(); // re-render when the eye flips
   const [txns, setTxns] = useState<Transaction[]>([]);
   const [loading, setLoading] = useState(true);
   const [searchOpen, setSearchOpen] = useState(false);
@@ -767,27 +771,30 @@ export default function Transactions() {
             <h1 className="h1" style={{ fontSize: isMobile ? 22 : 26 }}>
               Transactions
             </h1>
-            {!isMobile && (
-              <button
-                className="btn-primary-emerald"
-                onClick={() => {
-                  setEditingTx(null);
-                  setFormOpen(true);
-                }}
-              >
-                <PlusOutlined />
-                Add Transaction
-              </button>
-            )}
-            {isMobile && (
-              <Button
-                type="text"
-                icon={<SearchOutlined />}
-                size="large"
-                aria-label="Search transactions"
-                onClick={() => setSearchOpen(true)}
-              />
-            )}
+            <div className="titlebar-actions">
+              <PrivacyToggle />
+              {!isMobile && (
+                <button
+                  className="btn-primary-emerald"
+                  onClick={() => {
+                    setEditingTx(null);
+                    setFormOpen(true);
+                  }}
+                >
+                  <PlusOutlined />
+                  Add Transaction
+                </button>
+              )}
+              {isMobile && (
+                <Button
+                  type="text"
+                  icon={<SearchOutlined />}
+                  size="large"
+                  aria-label="Search transactions"
+                  onClick={() => setSearchOpen(true)}
+                />
+              )}
+            </div>
           </>
         )}
       </div>

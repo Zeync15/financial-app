@@ -445,6 +445,25 @@ body {
   border-color: color-mix(in oklab, var(--neg) 50%, transparent);
 }
 
+/* Hide-amounts eye: green while amounts are hidden */
+.privacy-toggle {
+  width: 44px;
+  height: 44px;
+  border-radius: 12px;
+  font-size: 19px;
+}
+.privacy-toggle.on,
+.privacy-toggle.on:hover {
+  color: var(--accent);
+  background: color-mix(in oklab, var(--accent) 14%, transparent);
+  border-color: color-mix(in oklab, var(--accent) 45%, transparent);
+}
+.titlebar-actions {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
 /* ghost button (chip-style for inline actions) */
 .btn-ghost {
   display: inline-flex;
@@ -1599,6 +1618,42 @@ body {
   height: 1px;
   background: var(--line-soft);
   margin: 7px 6px;
+}
+.more-section {
+  color: var(--t3);
+  font-size: 12.5px;
+  font-weight: 600;
+  padding: 4px 10px 0;
+}
+
+/* Hide-amounts settings (More sheet on phone, Privacy dialog on desktop) */
+.privacy-settings {
+  display: flex;
+  flex-direction: column;
+}
+.privacy-row {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  padding: 12px 10px;
+  cursor: pointer;
+}
+.privacy-text {
+  flex: 1;
+  min-width: 0;
+}
+.privacy-lbl {
+  display: block;
+  color: var(--t1);
+  font-size: 15px;
+  font-weight: 600;
+}
+.privacy-hint {
+  display: block;
+  color: var(--t2);
+  font-size: 13px;
+  line-height: 1.4;
+  margin-top: 3px;
 }
 .more-item.more-danger {
   color: var(--neg);

@@ -14,6 +14,8 @@ import dayjs from "dayjs";
 import relativeTime from "dayjs/plugin/relativeTime";
 import { api } from "@/lib/api";
 import EmptyState from "@/components/common/EmptyState";
+import PrivacyToggle from "@/components/common/PrivacyToggle";
+import { MASK, amountsHidden, formatUnits, useAmountsHidden } from "@/lib/privacy";
 import { useIsMobile } from "@/hooks/useIsMobile";
 import { useFabAction } from "@/hooks/useFabAction";
 import {
@@ -116,8 +118,12 @@ const CUR_COLORS = ["#1ec98a", "#faad14", "#1677ff", "#ff6b6b", "#9aa3ad"];
 const CASH_KEY = "investments.cash_at_broker";
 const CASH_DATE_KEY = "investments.cash_as_of";
 
+// Every money amount on the page goes through `fmt`, so hiding amounts here
+// turns "RM 1,234.56" into "RM ••••" and "+ RM 12.00" into "+ RM ••••".
 const fmt = (n: number) =>
-  n.toLocaleString("en-MY", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+  amountsHidden()
+    ? MASK
+    : n.toLocaleString("en-MY", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
 // "RM 1,234.56" for MYR, "USD 1,234.56" otherwise.
 const money = (cur: string, n: number) => `${cur === "MYR" ? "RM" : cur} ${fmt(Math.abs(n))}`;
 const signed = (cur: string, n: number) => `${n < 0 ? "− " : "+ "}${money(cur, n)}`;
@@ -313,7 +319,7 @@ function HoldingCard({
       color: h.hasMarketPrice ? gainColor : "var(--t3)",
     },
   ];
-  const units = h.units.toLocaleString("en-MY", { maximumFractionDigits: 6 });
+  const units = formatUnits(h.units);
   const lbl = { fontSize: isMobile ? 10.5 : 11.5 };
   const val = { fontSize: isMobile ? 14 : 15 };
   return (
@@ -342,7 +348,7 @@ function HoldingCard({
               {h.raw.symbol}
             </span>
             <span style={{ fontSize: 12, color: "var(--t3)" }}>
-              {typeLabel(h.raw.type)} · {cur} · {units} {h.units === 1 ? "unit" : "units"}
+              {typeLabel(h.raw.type)} · {cur} · {units}
             </span>
           </div>
           {/* The full name as the title; without one the symbol tag alone names it. */}
@@ -1103,6 +1109,8 @@ export default function Investments() {
   const [editingFlow, setEditingFlow] = useState<Flow | null>(null);
   const [cashOpen, setCashOpen] = useState(false);
   const [rates, setRates] = useState<Record<string, number | null>>({});
+  // Re-render the whole page when amounts are hidden or shown.
+  useAmountsHidden();
   const isMobile = useIsMobile();
   const navigate = useNavigate();
   const location = useLocation();
@@ -1670,7 +1678,8 @@ export default function Investments() {
         <h1 className="h1" style={{ fontSize: isMobile ? 22 : 26 }}>
           Investments
         </h1>
-        <div style={{ display: "flex", gap: 10 }}>
+        <div className="titlebar-actions">
+          <PrivacyToggle />
           <button
             className="icon-btn"
             onClick={refreshPrices}

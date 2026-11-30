@@ -10,6 +10,8 @@ import {
 import { api } from "@/lib/api";
 import EmptyState from "@/components/common/EmptyState";
 import { getRatesToMYR } from "@/lib/fxService";
+import { MASK, amountsHidden, maskMoney, useAmountsHidden } from "@/lib/privacy";
+import PrivacyToggle from "@/components/common/PrivacyToggle";
 import { useIsMobile } from "@/hooks/useIsMobile";
 import { useFabAction } from "@/hooks/useFabAction";
 import { EmojiIcon } from "@/components/common/CategoryIcon";
@@ -157,11 +159,17 @@ const ACCOUNT_GROUPS: {
 
 const CUR_OPTS = ["MYR", "USD", "SGD", "EUR", "GBP", "JPY", "CNY"];
 
-function fmt(n: number) {
+// Always the real figure; for strings built inside a memo, which must not
+// freeze the mask in. Those get masked where they're drawn (maskMoney).
+function fmtRaw(n: number) {
   return n.toLocaleString(undefined, {
     minimumFractionDigits: 2,
     maximumFractionDigits: 2,
   });
+}
+
+function fmt(n: number) {
+  return amountsHidden() ? MASK : fmtRaw(n);
 }
 
 interface AccountFormState {
@@ -447,7 +455,7 @@ function AcctRow({ a, onClick, showBorder }: { a: Account; onClick: () => void; 
             whiteSpace: "nowrap",
           }}
         >
-          {a.sub ?? `${typeLabel}${a.institution ? ` · ${a.institution}` : ""}`}
+          {a.sub ? maskMoney(a.sub) : `${typeLabel}${a.institution ? ` · ${a.institution}` : ""}`}
         </div>
       </div>
       <div
@@ -461,11 +469,7 @@ function AcctRow({ a, onClick, showBorder }: { a: Account; onClick: () => void; 
         }}
       >
         {balance < 0 ? "− " : ""}
-        {a.currency === "MYR" ? "RM" : a.currency}{" "}
-        {Math.abs(balance).toLocaleString(undefined, {
-          minimumFractionDigits: 2,
-          maximumFractionDigits: 2,
-        })}
+        {a.currency === "MYR" ? "RM" : a.currency} {fmt(Math.abs(balance))}
       </div>
     </div>
   );
@@ -650,6 +654,7 @@ export default function Dashboard() {
   const [incomeOverride, setIncomeOverride] = useState<number | null>(null);
   const isMobile = useIsMobile();
   const navigate = useNavigate();
+  useAmountsHidden(); // re-render when the eye flips
 
   const load = () => {
     setLoading(true);
@@ -781,7 +786,7 @@ export default function Dashboard() {
       institution: "Instalment",
       balance: String(l.remainingBalance),
       isActive: true,
-      sub: `RM ${fmt(l.monthlyPayment)} a month · ${l.monthsPaid}/${l.loanTermMonths} paid`,
+      sub: `RM ${fmtRaw(l.monthlyPayment)} a month · ${l.monthsPaid}/${l.loanTermMonths} paid`,
     }));
 
     return [...investmentRows, ...loanRows, ...instalmentRows];
@@ -979,12 +984,15 @@ export default function Dashboard() {
         <h1 className="h1" style={{ fontSize: isMobile ? 22 : 26 }}>
           Dashboard
         </h1>
-        {!isMobile && (
-          <button className="btn-primary-emerald" onClick={openCreate}>
-            <PlusOutlined />
-            Add Account
-          </button>
-        )}
+        <div className="titlebar-actions">
+          <PrivacyToggle />
+          {!isMobile && (
+            <button className="btn-primary-emerald" onClick={openCreate}>
+              <PlusOutlined />
+              Add Account
+            </button>
+          )}
+        </div>
       </div>
 
       {/* glance band */}

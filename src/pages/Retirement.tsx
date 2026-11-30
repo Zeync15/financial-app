@@ -18,6 +18,8 @@ import { EmojiIcon } from "@/components/common/CategoryIcon";
 import { useIsMobile } from "@/hooks/useIsMobile";
 import { useFabAction } from "@/hooks/useFabAction";
 import { accountEmoji } from "@/lib/typeEmoji";
+import { MASK, amountsHidden, useAmountsHidden } from "@/lib/privacy";
+import PrivacyToggle from "@/components/common/PrivacyToggle";
 import {
   Modal,
   FormBody,
@@ -78,11 +80,15 @@ const SPLIT = [
 ] as const;
 
 // ─── money and dates ────────────────────────────────────────────────────────
+// All money shown on this page goes through these, so they mask it when
+// amounts are hidden ("RM ••••", sign kept).
 function fmt(n: number) {
+  if (amountsHidden()) return MASK;
   return Math.abs(n).toLocaleString("en-MY", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
 }
 const rm = (n: number) => `${n < 0 ? "− " : ""}RM ${fmt(n)}`;
 function rmShort(n: number) {
+  if (amountsHidden()) return `RM ${MASK}`;
   if (n >= 1e6) return `RM ${(n / 1e6).toFixed(2)}m`;
   if (n >= 1e3) return `RM ${Math.round(n / 1e3)}k`;
   return `RM ${Math.round(n)}`;
@@ -1117,6 +1123,8 @@ export default function Retirement() {
   const isMobile = useIsMobile();
   const navigate = useNavigate();
   const location = useLocation();
+  // Re-render on a hide-amounts flip; the formatters read the flag themselves.
+  useAmountsHidden();
 
   // /retirement/new and /retirement/:id/edit open the form (a full-screen page
   // on phone, so the back gesture closes it); closing goes back to /retirement.
@@ -1285,12 +1293,15 @@ export default function Retirement() {
         <h1 className="h1" style={{ fontSize: isMobile ? 22 : 26 }}>
           Retirement
         </h1>
-        {!isMobile && (
-          <button className="btn-primary-emerald" onClick={() => navigate("/retirement/new")}>
-            <PlusOutlined />
-            Add Account
-          </button>
-        )}
+        <div className="titlebar-actions">
+          <PrivacyToggle />
+          {!isMobile && (
+            <button className="btn-primary-emerald" onClick={() => navigate("/retirement/new")}>
+              <PlusOutlined />
+              Add Account
+            </button>
+          )}
+        </div>
       </div>
 
       {accounts.length === 0 ? (

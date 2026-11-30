@@ -10,6 +10,8 @@ import {
 } from "@ant-design/icons";
 import { api } from "@/lib/api";
 import EmptyState from "@/components/common/EmptyState";
+import PrivacyToggle from "@/components/common/PrivacyToggle";
+import { MASK, amountsHidden, useAmountsHidden } from "@/lib/privacy";
 import { useIsMobile } from "@/hooks/useIsMobile";
 import { useFabAction } from "@/hooks/useFabAction";
 import { EmojiIcon } from "@/components/common/CategoryIcon";
@@ -54,6 +56,7 @@ interface AmortRow {
 }
 
 function fmt(n: number) {
+  if (amountsHidden()) return MASK;
   return n.toLocaleString(undefined, {
     minimumFractionDigits: 2,
     maximumFractionDigits: 2,
@@ -443,6 +446,8 @@ export default function Instalments() {
   const [loading, setLoading] = useState(true);
   const [modalOpen, setModalOpen] = useState(false);
   const isMobile = useIsMobile();
+  // Re-render on a hide-amounts flip (fmt reads the flag directly).
+  useAmountsHidden();
   const navigate = useNavigate();
   const location = useLocation();
   // `/instalments/new` routes here too — open the form and navigate back to
@@ -625,12 +630,15 @@ export default function Instalments() {
         <h1 className="h1" style={{ fontSize: isMobile ? 22 : 26 }}>
           Instalments
         </h1>
-        {!isMobile && (
-          <button className="btn-primary-emerald" onClick={() => setModalOpen(true)}>
-            <PlusOutlined />
-            Add Instalment
-          </button>
-        )}
+        <div className="titlebar-actions">
+          <PrivacyToggle />
+          {!isMobile && (
+            <button className="btn-primary-emerald" onClick={() => setModalOpen(true)}>
+              <PlusOutlined />
+              Add Instalment
+            </button>
+          )}
+        </div>
       </div>
 
       {items.length === 0 ? (

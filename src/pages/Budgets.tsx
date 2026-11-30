@@ -16,6 +16,8 @@ import EmptyState from "@/components/common/EmptyState";
 import { DEFAULT_CATEGORY_COLOR } from "@/lib/categoryIcons";
 import { useIsMobile } from "@/hooks/useIsMobile";
 import { useFabAction } from "@/hooks/useFabAction";
+import { MASK, amountsHidden, maskMoney, useAmountsHidden } from "@/lib/privacy";
+import PrivacyToggle from "@/components/common/PrivacyToggle";
 import {
   Modal,
   FormBody,
@@ -28,6 +30,8 @@ import {
 } from "@/components/forms/FormKit";
 
 const { Text } = Typography;
+
+const fmt = (n: number) => (amountsHidden() ? MASK : n.toFixed(2));
 
 interface Budget {
   id: string;
@@ -74,6 +78,7 @@ export default function Budgets() {
   });
   const isMobile = useIsMobile();
   const confirmDelete = useConfirmDelete();
+  useAmountsHidden(); // re-render when the eye flips
 
   const load = () => {
     setLoading(true);
@@ -135,15 +140,18 @@ export default function Budgets() {
         <h1 className="h1" style={{ fontSize: isMobile ? 22 : 26 }}>
           Budgets
         </h1>
-        {!isMobile && (
-          <button
-            className="btn-primary-emerald"
-            onClick={() => setModalOpen(true)}
-          >
-            <PlusOutlined />
-            Add Budget
-          </button>
-        )}
+        <div className="titlebar-actions">
+          <PrivacyToggle />
+          {!isMobile && (
+            <button
+              className="btn-primary-emerald"
+              onClick={() => setModalOpen(true)}
+            >
+              <PlusOutlined />
+              Add Budget
+            </button>
+          )}
+        </div>
       </div>
 
       {budgets.length === 0 && !loading ? (
@@ -179,7 +187,9 @@ export default function Budgets() {
                       onClick={() =>
                         confirmDelete(() => handleDelete(b.id), {
                           title: "Delete this budget?",
-                          content: `The ${b.categoryName || b.name || "this"} ${b.period} budget of RM ${budget.toLocaleString("en-MY", { minimumFractionDigits: 2, maximumFractionDigits: 2 })} will be removed. Your transactions stay as they are.`,
+                          content: maskMoney(
+                            `The ${b.categoryName || b.name || "this"} ${b.period} budget of RM ${budget.toLocaleString("en-MY", { minimumFractionDigits: 2, maximumFractionDigits: 2 })} will be removed. Your transactions stay as they are.`,
+                          ),
                         })
                       }
                     />
@@ -194,12 +204,12 @@ export default function Budgets() {
                     strokeColor={isOver ? "#ff4d4f" : "#1677ff"}
                   />
                   <div className="flex justify-between mt-2">
-                    <Text>Spent: RM {spent.toFixed(2)}</Text>
-                    <Text>Budget: RM {budget.toFixed(2)}</Text>
+                    <Text>Spent: RM {fmt(spent)}</Text>
+                    <Text>Budget: RM {fmt(budget)}</Text>
                   </div>
                   {isOver && (
                     <Text type="danger" className="block mt-1">
-                      Over budget by RM {(spent - budget).toFixed(2)}
+                      Over budget by RM {fmt(spent - budget)}
                     </Text>
                   )}
                 </Card>

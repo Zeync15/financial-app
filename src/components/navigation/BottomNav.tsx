@@ -15,6 +15,7 @@ import {
   SafetyOutlined,
 } from "@ant-design/icons";
 import { signOut } from "@/lib/auth-client";
+import PrivacySettings from "@/components/common/PrivacySettings";
 
 const { useToken } = theme;
 
@@ -174,7 +175,14 @@ export default function BottomNav() {
             const isLast = i === moreItems.length - 1 && item.danger;
             return (
               <Fragment key={item.label}>
-                {isLast && <div className="more-sep" />}
+                {isLast && (
+                  <>
+                    <div className="more-sep" />
+                    <div className="more-section">Privacy</div>
+                    <PrivacySettings />
+                    <div className="more-sep" />
+                  </>
+                )}
                 <button onClick={item.onClick} className={"more-item" + (item.danger ? " more-danger" : "")}>
                   <span className="more-ic">{item.icon}</span>
                   <span className="more-lbl">{item.label}</span>
