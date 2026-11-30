@@ -309,7 +309,8 @@ async function listPortfolios() {
           .select(
             `id, portfolioId:portfolio_id, symbol, name, type, quantity,
              avgCostPrice:avg_cost_price, currency, color,
-             currentPrice:current_price, priceUpdatedAt:price_updated_at`,
+             currentPrice:current_price, priceUpdatedAt:price_updated_at,
+             priceSource:price_source, quoteSymbol:quote_symbol, dayChangePct:day_change_pct`,
           )
           .eq("portfolio_id", p.id),
       ) as Array<{ quantity: string; avgCostPrice: string; currentPrice: string | null; currency: string }>;
@@ -348,6 +349,11 @@ async function addHolding(portfolioId: string, b: Body) {
         avg_cost_price: b.avgCostPrice,
         currency: b.currency || p.currency,
         color: b.color ?? null,
+        price_source: b.priceSource ?? null,
+        quote_symbol: b.quoteSymbol ?? null,
+        current_price: b.currentPrice ?? null,
+        price_updated_at: b.priceUpdatedAt ?? null,
+        day_change_pct: b.dayChangePct ?? null,
       })
       .select()
       .single(),
@@ -368,12 +374,56 @@ async function updateHolding(portfolioId: string, holdingId: string, b: Body) {
           color: b.color,
           current_price: b.currentPrice,
           price_updated_at: b.priceUpdatedAt,
+          price_source: b.priceSource,
+          quote_symbol: b.quoteSymbol,
+          day_change_pct: b.dayChangePct,
           updated_at: nowIso(),
         }),
       )
       .eq("id", holdingId)
       .eq("portfolio_id", portfolioId)
       .select()
+      .single(),
+  );
+}
+
+// ─── investment deposits and withdrawals ────────────────────────────────────
+const FLOW_COLS = "id, kind, amount, date:flow_date, note, createdAt:created_at";
+
+async function listInvestmentFlows() {
+  return unwrap(
+    await supabase
+      .from("investment_flow")
+      .select(FLOW_COLS)
+      .order("flow_date", { ascending: false })
+      .order("created_at", { ascending: false }),
+  );
+}
+async function createInvestmentFlow(b: Body) {
+  const user_id = await getUserId();
+  return unwrap(
+    await supabase
+      .from("investment_flow")
+      .insert({ user_id, kind: b.kind, amount: b.amount, flow_date: b.date || today(), note: b.note || null })
+      .select(FLOW_COLS)
+      .single(),
+  );
+}
+async function updateInvestmentFlow(id: string, b: Body) {
+  return unwrap(
+    await supabase
+      .from("investment_flow")
+      .update(
+        clean({
+          kind: b.kind,
+          amount: b.amount,
+          flow_date: b.date,
+          note: b.note === undefined ? undefined : b.note || null,
+          updated_at: nowIso(),
+        }),
+      )
+      .eq("id", id)
+      .select(FLOW_COLS)
       .single(),
   );
 }
@@ -963,6 +1013,14 @@ async function route(method: "GET" | "POST" | "PUT" | "DELETE", path: string, bo
       if (method === "PUT" && p2 === "holdings") return updateHolding(p1!, p3!, body!);
       if (method === "DELETE" && p2 === "holdings") return deleteHolding(p1!, p3!);
       if (method === "DELETE") return deleteRow("portfolio", p1!);
+      break;
+
+    case "investment-flows":
+      // Deposits into / withdrawals from investing, in RM.
+      if (method === "GET") return listInvestmentFlows();
+      if (method === "POST") return createInvestmentFlow(body!);
+      if (method === "PUT") return updateInvestmentFlow(p1!, body!);
+      if (method === "DELETE") return deleteRow("investment_flow", p1!);
       break;
 
     case "retirement":

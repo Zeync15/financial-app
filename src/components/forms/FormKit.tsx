@@ -624,7 +624,8 @@ export function Segmented<T extends string>({
           key={o.value}
           className={o.value === value ? "on" : ""}
           onClick={() => onChange(o.value)}
-          style={{ flex: 1, textAlign: "center" }}
+          // Narrow side padding so six short options still fit a phone width.
+          style={{ flex: 1, minWidth: 0, textAlign: "center", paddingLeft: 4, paddingRight: 4 }}
         >
           {o.label}
         </span>
