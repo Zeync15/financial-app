@@ -786,7 +786,9 @@ export default function Loans() {
     setLoading(true);
     api
       .get<Loan[]>("/loans")
-      .then(setLoans)
+      // Earliest start date first (YYYY-MM-DD sorts as text). Loans that
+      // started the same day keep the order they were added in (sort is stable).
+      .then((ls) => setLoans([...ls].sort((a, b) => a.startDate.localeCompare(b.startDate))))
       .finally(() => setLoading(false));
   };
 
