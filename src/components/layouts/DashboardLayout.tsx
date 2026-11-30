@@ -168,6 +168,7 @@ export default function DashboardLayout() {
           overflow: "hidden",
         }}
       >
+        <div className="top-edge" aria-hidden />
         <div
           ref={contentRef}
           className="p-3"

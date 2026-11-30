@@ -159,6 +159,47 @@ body {
   justify-content: space-between;
   margin-bottom: 20px;
 }
+/* Every page gets the same gap under its title, whatever sits beside it.
+   Phone: the row is exactly the title's height (22px x 1.5), so the 44px eye
+   and 40px search/refresh buttons overhang it instead of making it taller:
+   20px under the title everywhere.
+   Desktop: the row is at least the eye's height (44px), so a page without the
+   eye (Categories) lines up with the rest: 22.5px under the title. */
+@media (max-width: 767px) {
+  .titlebar {
+    height: 33px;
+  }
+}
+@media (min-width: 768px) {
+  .titlebar {
+    min-height: 44px;
+  }
+}
+
+/* iOS 26 home-screen app: the system draws a blur ~40pt down from the top of
+   the page (Liquid Glass scroll edge effect), softening the page title. No CSS
+   or meta turns it off, but WebKit skips it when a full-width fixed box at the
+   top edge paints one solid colour. This bar is that box, in the page colour,
+   so it can't be seen. 6px sits inside the pane's 12px top padding and clears
+   the eye (6.5px down, overhanging the 33px title row) and the open search
+   field (8.5px down). Full-screen forms are their own fixed solid box (z 60),
+   so they cover it. */
+.top-edge {
+  display: none;
+}
+@media (display-mode: standalone) {
+  .top-edge {
+    display: block;
+    position: fixed;
+    top: 0;
+    left: 0;
+    right: 0;
+    height: 6px;
+    background: var(--bg);
+    z-index: 50;
+    pointer-events: none;
+  }
+}
 
 .btn-primary-emerald {
   display: inline-flex;
