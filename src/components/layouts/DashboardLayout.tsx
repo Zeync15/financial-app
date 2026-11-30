@@ -1,6 +1,7 @@
 import { useState, useEffect, useRef } from "react";
 import { useNavigate, useLocation, Outlet } from "react-router-dom";
 import { Layout, Menu, Modal } from "antd";
+import dayjs from "dayjs";
 import type { MenuProps } from "antd";
 import {
   DashboardOutlined,
@@ -58,20 +59,30 @@ export default function DashboardLayout() {
   const { data: session } = useSession();
   const isMobile = useIsMobile();
   const contentRef = useRef<HTMLDivElement>(null);
-  const catchUpRan = useRef(false);
+  const catchUpDate = useRef<string | null>(null);
 
-  // Catch-up: on app open, post any recurring transactions that have come due
-  // since last open (there is no server scheduler). Runs once per mount, then
-  // signals listeners to refetch. Failures are non-fatal.
+  // Catch-up: post any recurring transactions that have come due (there is no
+  // server scheduler). Runs on app open, and again when the app comes back to
+  // the foreground on a new local day, so a tab left open overnight still
+  // posts. Signals listeners to refetch. Failures are non-fatal.
   useEffect(() => {
-    if (catchUpRan.current) return;
-    catchUpRan.current = true;
-    api
-      .post("/recurring-transactions/run", {})
-      .then((res: any) => {
-        if (res?.posted > 0) window.dispatchEvent(new Event("transaction-added"));
-      })
-      .catch(() => {});
+    const catchUp = () => {
+      if (document.visibilityState !== "visible") return;
+      const today = dayjs().format("YYYY-MM-DD");
+      if (catchUpDate.current === today) return;
+      catchUpDate.current = today;
+      api
+        .post("/recurring-transactions/run", {})
+        .then((res: any) => {
+          if (res?.posted > 0) window.dispatchEvent(new Event("transaction-added"));
+        })
+        .catch(() => {
+          catchUpDate.current = null;
+        });
+    };
+    catchUp();
+    document.addEventListener("visibilitychange", catchUp);
+    return () => document.removeEventListener("visibilitychange", catchUp);
   }, []);
 
   // Reset scroll to the top on every page navigation. Desktop scrolls inside
