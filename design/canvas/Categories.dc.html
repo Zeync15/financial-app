@@ -20,7 +20,7 @@ a{color:#1ec98a}a:hover{color:#5fe0b0}
 <div class="fa-root" style="width: {{rootW}}; height: {{rootH}}; position: relative; overflow: hidden; display: flex; flex-direction: {{rootDir}}">
   <dc-import name="Nav" size="{{size}}" active="categories" proposed="{{proposed}}" hint-size="{{navHint}}"></dc-import>
   <main style="flex: 1; min-width: 0; min-height: 0; overflow: auto; padding: {{pad}}">
-    <div class="titlebar">
+    <div class="titlebar" style="{{tbStyle}}">
       <h1 class="h1" style="font-size: {{h1Size}}">Categories</h1>
       <sc-if value="{{isDesktop}}" hint-placeholder-val="{{true}}">
         <button class="btn-primary-emerald" onClick="{{openNew}}"><span class="ic i-plus"></span>Add Category</button>
@@ -283,6 +283,8 @@ class Component extends DCLogic {
       rootDir: phone ? 'column-reverse' : 'row',
       pad: phone ? '12px 12px 84px' : '24px',
       h1Size: phone ? '22px' : '26px',
+      // tbStyle: the title row's height (built 1 Dec 2026, PR 37). Phone: exactly the title's height, so the 44px eye and the 40px search or refresh overhang it; 20px under the title on every page. Desktop: at least the eye's height, so a page without it lines up; 22.5px under the title.
+      tbStyle: phone ? 'height: 33px' : 'min-height: 44px',
       segClass: phone ? 'seg full' : 'seg',
       tabs: [['expense', 'Expense'], ['income', 'Income']].map(([k, label]) => ({ label, cls: k === tab ? 'on' : '', pick: () => this.setState({ tab: k }) })),
       cats, f,

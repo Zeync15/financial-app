@@ -5,6 +5,7 @@
 <title>Investments</title>
 <script src="./support.js"></script>
 <link rel="stylesheet" href="/_blob/891fbe9142f7298e7fe04f5467c0b7f3">
+<link rel="stylesheet" href="/_blob/5942119103d6ffeff8f8a6c0d63f8db0">
 </head>
 <body>
 <x-dc>
@@ -12,23 +13,104 @@
 <style>
 body{margin:0}
 a{color:#1ec98a}a:hover{color:#5fe0b0}
+.fm-full .fm-body.fm-body-bar{padding-bottom:0}
+.fm-full .fm-foot.fm-foot-bar{margin-top:0;padding:12px 16px;border-top:0;background:var(--bg)}
 </style>
 </helmet>
 <div class="fa-root" style="width: {{rootW}}; height: {{rootH}}; position: relative; overflow: hidden; display: flex; flex-direction: {{rootDir}}">
   <dc-import name="Nav" size="{{size}}" active="investments" proposed="{{proposed}}" hint-size="{{navHint}}"></dc-import>
   <main style="flex: 1; min-width: 0; min-height: 0; overflow: auto; padding: {{pad}}">
-    <div class="titlebar">
+    <div class="titlebar" style="{{tbStyle}}">
       <h1 class="h1" style="font-size: {{h1Size}}">Investments</h1>
       <div style="display: flex; align-items: center; gap: 10px">
+        <sc-if value="{{eyeOn}}" hint-placeholder-val="{{true}}"><button aria-label="Hide amounts" title="Hide amounts" style="width: 44px; height: 44px; padding: 0; border-radius: 12px; border: 1px solid var(--line); background: transparent; color: var(--t2); display: grid; place-items: center; cursor: pointer"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z"></path><circle cx="12" cy="12" r="3"></circle></svg></button></sc-if>
         <button class="icon-btn" aria-label="Refresh prices" title="Refresh prices"><span class="ic i-reload"></span></button>
-        <sc-if value="{{isDesktop}}" hint-placeholder-val="{{true}}">
+        <sc-if value="{{showAddHolding}}" hint-placeholder-val="{{true}}">
           <button class="btn-primary-emerald" onClick="{{openNew}}"><span class="ic i-plus"></span>Add Holding</button>
         </sc-if>
       </div>
     </div>
 
+    <sc-if value="{{isLog}}" hint-placeholder-val="{{false}}">
+      <div style="margin-bottom: 12px; width: {{tabsW}}; max-width: 100%">
+        <div class="seg full">
+          <sc-for list="{{tabs}}" as="t" hint-placeholder-count="2">
+            <button class="{{t.cls}}" onClick="{{t.pick}}" style="padding: 8px 14px">{{t.label}}</button>
+          </sc-for>
+        </div>
+      </div>
+    </sc-if>
+
+    <sc-if value="{{showDeposits}}" hint-placeholder-val="{{false}}">
+      <div style="display: grid; grid-template-columns: {{gridCols}}; gap: {{gridGap}}; align-items: start">
+        <div class="panel" style="padding: 20px 22px">
+          <div class="stat-label">Net deposited</div>
+          <div class="num" style="font-size: {{heroSize}}; font-weight: 700; letter-spacing: -0.01em; margin: 3px 0 2px; line-height: 1.25">RM 60,000.00</div>
+          <div style="font-size: 12.5px; color: var(--t3); margin-bottom: 12px">Money in minus money out, all time</div>
+          <div class="srow"><span class="k">Deposited</span><span class="v" style="font-size: 14px">RM 65,000.00</span></div>
+          <div class="srow"><span class="k">Withdrawn</span><span class="v" style="font-size: 14px">− RM 5,000.00</span></div>
+          <div class="srow"><span class="k">Cash at broker</span><span class="v" style="font-size: 14px; display: flex; align-items: center; gap: 8px">RM 2,114.55<button class="{{editBtnCls}}" aria-label="Edit cash at broker" onClick="{{openCash}}"><span class="ic i-edit"></span></button></span></div>
+          <div class="srow last"><span class="k">Profit on what you put in</span><span class="v" style="font-size: 14px; color: var(--pos)">+ RM 19,337.37</span></div>
+          <div style="font-size: 11.5px; color: var(--t3); line-height: 1.5; margin-top: 4px">Holdings RM 77,222.82 + cash RM 2,114.55 − net deposited RM 60,000.00. Cash updated 28 Nov 2026.</div>
+          <div style="display: flex; gap: 8px; margin-top: 16px">
+            <button class="btn-ghost" style="flex: 1; height: {{flowBtnH}}" onClick="{{openDeposit}}"><span class="ic i-plus"></span>Deposit</button>
+            <button class="btn-ghost" style="flex: 1; height: {{flowBtnH}}" onClick="{{openWithdraw}}">Withdraw</button>
+          </div>
+        </div>
+        <div class="panel" style="padding: {{histPad}}">
+          <div style="display: flex; justify-content: space-between; align-items: baseline; margin-bottom: 4px">
+            <span style="font-size: 13.5px; font-weight: 600; color: var(--t2)">History</span>
+            <span style="font-size: 12px; color: var(--t3)">24 entries</span>
+          </div>
+          <sc-for list="{{flows}}" as="e" hint-placeholder-count="8">
+            <div style="display: flex; justify-content: space-between; align-items: center; gap: 10px; padding: 11px 0; border-top: 1px solid var(--line-soft)">
+              <div style="min-width: 0">
+                <div style="font-size: 14px; color: var(--t1)">{{e.kind}}</div>
+                <div style="font-size: 12px; color: var(--t3)">{{e.sub}}</div>
+              </div>
+              <span class="num" style="font-size: 14.5px; font-weight: 600; color: {{e.color}}">{{e.amount}}</span>
+            </div>
+          </sc-for>
+        </div>
+      </div>
+    </sc-if>
+
+    <sc-if value="{{showAlloc}}" hint-placeholder-val="{{false}}">
+      <div style="display: grid; grid-template-columns: {{allocCols}}; gap: {{gridGap}}; align-items: start">
+        <sc-for list="{{charts}}" as="ch" hint-placeholder-count="3">
+          <div class="panel" style="padding: 18px 20px">
+            <div style="display: flex; justify-content: space-between; align-items: baseline; margin-bottom: 16px">
+              <span style="font-size: 13.5px; font-weight: 600; color: var(--t2)">{{ch.title}}</span>
+              <span style="font-size: 12px; color: var(--t3)">{{ch.sub}}</span>
+            </div>
+            <div style="display: flex; justify-content: center; margin-bottom: 16px">
+              <div role="img" aria-label="{{ch.label}}" style="width: 146px; height: 146px; border-radius: 50%; background: {{ch.donut}}; display: grid; place-items: center">
+                <div style="width: 110px; height: 110px; border-radius: 50%; background: var(--panel); display: flex; flex-direction: column; align-items: center; justify-content: center">
+                  <span style="color: var(--t3); font-size: 10.5px">{{ch.centerLabel}}</span>
+                  <span class="num" style="font-weight: 700; font-size: 15px">{{ch.centerVal}}</span>
+                </div>
+              </div>
+            </div>
+            <div style="display: flex; flex-direction: column; gap: 10px">
+              <sc-for list="{{ch.legend}}" as="l" hint-placeholder-count="3">
+                <div style="display: flex; align-items: center; justify-content: space-between; gap: 10px; font-size: 13px">
+                  <span style="display: flex; align-items: center; gap: 8px; min-width: 0"><span style="width: 9px; height: 9px; border-radius: 2px; flex-shrink: 0; background: {{l.color}}"></span><span style="color: var(--t2)">{{l.name}}</span><span class="num" style="color: var(--t3)">{{l.pct}}</span></span>
+                  <span class="num" style="font-weight: 600; color: var(--t1)">{{l.amt}}</span>
+                </div>
+              </sc-for>
+            </div>
+            <sc-if value="{{ch.hasFoot}}" hint-placeholder-val="{{false}}">
+              <div style="margin-top: 14px; padding-top: 12px; border-top: 1px solid var(--line-soft); font-size: 11.5px; color: var(--t3); line-height: 1.5">{{ch.foot}}</div>
+            </sc-if>
+          </div>
+        </sc-for>
+      </div>
+    </sc-if>
+
+    <sc-if value="{{showHoldings}}" hint-placeholder-val="{{true}}">
     <div style="display: grid; grid-template-columns: {{gridCols}}; gap: {{gridGap}}; align-items: start">
-      <div>
+      <div style="order: {{railOrder}}">
+        <sc-if value="{{heroInRail}}" hint-placeholder-val="{{true}}">
         <div class="panel" style="padding: 20px 22px; margin-bottom: 14px">
           <div class="stat-label">Total portfolio value</div>
           <div class="num" style="font-size: {{heroSize}}; font-weight: 700; letter-spacing: -0.01em; margin: 3px 0 13px; line-height: 1.25">RM 77,222.82</div>
@@ -38,7 +120,22 @@ a{color:#1ec98a}a:hover{color:#5fe0b0}
             <span style="color: var(--t3); font-size: 12.5px">all time</span>
           </div>
         </div>
+        </sc-if>
 
+        <sc-if value="{{isTotals}}" hint-placeholder-val="{{false}}">
+          <div class="panel" style="padding: 18px 20px; margin-bottom: 14px">
+            <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px">
+              <span style="font-size: 13.5px; font-weight: 600; color: var(--t2)">Deposits &amp; withdrawals</span>
+              <button class="{{editBtnCls}}" aria-label="Edit deposits and withdrawals" onClick="{{openFlow}}"><span class="ic i-edit"></span></button>
+            </div>
+            <div class="srow"><span class="k">Deposited</span><span class="v" style="font-size: 14px">RM 65,000.00</span></div>
+            <div class="srow"><span class="k">Withdrawn</span><span class="v" style="font-size: 14px">− RM 5,000.00</span></div>
+            <div class="srow"><span class="k" style="color: var(--t1); font-weight: 600">Net deposited</span><span class="v" style="font-size: 14px">RM 60,000.00</span></div>
+            <div class="srow last"><span class="k">Profit on what you put in</span><span class="v" style="font-size: 14px; color: var(--pos)">+ RM 17,222.82</span></div>
+          </div>
+        </sc-if>
+
+        <sc-if value="{{allocInRail}}" hint-placeholder-val="{{true}}">
         <div class="panel" style="padding: 18px 20px; margin-bottom: 14px">
           <div style="display: flex; justify-content: space-between; align-items: baseline; margin-bottom: 16px">
             <span style="font-size: 13.5px; font-weight: 600; color: var(--t2)">Allocation</span>
@@ -61,6 +158,7 @@ a{color:#1ec98a}a:hover{color:#5fe0b0}
             </sc-for>
           </div>
         </div>
+        </sc-if>
 
         <div class="panel" style="padding: 18px 20px">
           <div class="srow"><span class="k"><span class="ic i-appstore" style="color: var(--t2)"></span>Invested cost</span><span class="v" style="font-size: 14px">RM 57,885.45</span></div>
@@ -70,12 +168,56 @@ a{color:#1ec98a}a:hover{color:#5fe0b0}
       </div>
 
       <div>
+        <sc-if value="{{heroInList}}" hint-placeholder-val="{{false}}">
+          <div class="panel" style="padding: 20px 22px; margin-bottom: 14px">
+            <div class="stat-label">Total portfolio value</div>
+            <div class="num" style="font-size: {{heroSize}}; font-weight: 700; letter-spacing: -0.01em; margin: 3px 0 13px; line-height: 1.25">RM 77,222.82</div>
+            <div style="display: flex; align-items: center; gap: 10px; flex-wrap: wrap">
+              <span class="pill up"><span class="ic i-rise"></span>+33.4%</span>
+              <span class="num" style="color: var(--pos); font-size: 14px; font-weight: 600">{{heroGain}}</span>
+              <span style="color: var(--t3); font-size: 12.5px">all time</span>
+            </div>
+          </div>
+        </sc-if>
         <sc-if value="{{isPhone}}" hint-placeholder-val="{{false}}">
           <div style="display: flex; justify-content: space-between; align-items: baseline; margin-bottom: 10px; padding: 0 2px">
             <span style="font-size: 13px; font-weight: 600; color: var(--t2)">Holdings</span>
             <span style="font-size: 11.5px; color: var(--t3)">4 positions</span>
           </div>
         </sc-if>
+        <sc-if value="{{cardsNew}}" hint-placeholder-val="{{false}}">
+        <sc-for list="{{holdings}}" as="h" hint-placeholder-count="4">
+          <button class="glass" onClick="{{openEdit}}" style="display: block; width: 100%; text-align: left; color: inherit; font-family: inherit; cursor: pointer; padding: {{cardPad}}; margin-bottom: {{cardGap}}">
+            <div style="display: flex; align-items: flex-start; gap: 12px">
+              <div style="flex: 1; min-width: 0">
+                <div style="display: flex; align-items: center; gap: 8px; flex-wrap: wrap">
+                  <span class="num" style="padding: 2px 8px; border-radius: 6px; font-size: 12px; font-weight: 700; letter-spacing: 0.02em; color: {{h.color}}; background: {{h.tint}}">{{h.symbol}}</span>
+                  <span style="font-size: 12px; color: var(--t3)">{{h.meta}}</span>
+                </div>
+                <div style="font-size: {{symSize}}; font-weight: 600; color: var(--t1); margin-top: 6px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap">{{h.title}}</div>
+              </div>
+              <div style="text-align: right; flex: 0 0 auto">
+                <div class="stat-val" style="font-size: {{valSize}}">{{h.value}}</div>
+                <div class="num" style="font-size: 12px; color: var(--t3); margin-top: 3px">{{h.valueRm}}</div>
+              </div>
+            </div>
+            <div style="display: grid; grid-template-columns: {{statCols}}; gap: {{statGap}}; margin-top: 16px">
+              <div>
+                <div class="stat-label" style="font-size: {{statLbl}}">Price</div>
+                <div class="stat-val" style="font-size: {{statVal}}">{{h.price}}</div>
+              </div>
+              <sc-for list="{{h.stats}}" as="st" hint-placeholder-count="5">
+                <div><div class="stat-label" style="font-size: {{statLbl}}">{{st.label}}</div><div class="stat-val" style="font-size: {{statVal}}; color: {{st.color}}">{{st.val}}</div></div>
+              </sc-for>
+            </div>
+            <div style="display: flex; justify-content: space-between; gap: 10px; font-size: 12px; color: var(--t3); margin: 14px 0 7px">
+              <span>{{h.weight}} of portfolio</span><span>{{h.updated}}</span>
+            </div>
+            <div class="bar-track"><div class="bar-fill" style="width: {{h.weight}}; background: {{h.color}}"></div></div>
+          </button>
+        </sc-for>
+        </sc-if>
+        <sc-if value="{{cardsLive}}" hint-placeholder-val="{{true}}">
         <sc-for list="{{holdings}}" as="h" hint-placeholder-count="4">
           <button class="glass" onClick="{{openEdit}}" style="display: block; width: 100%; text-align: left; color: inherit; font-family: inherit; cursor: pointer; padding: {{cardPad}}; margin-bottom: {{cardGap}}">
             <div style="display: flex; align-items: center; gap: 12px">
@@ -121,12 +263,14 @@ a{color:#1ec98a}a:hover{color:#5fe0b0}
             </sc-if>
           </button>
         </sc-for>
+        </sc-if>
       </div>
     </div>
+    </sc-if>
   </main>
 
   <sc-if value="{{showFab}}" hint-placeholder-val="{{false}}">
-    <button class="fab" aria-label="Add holding" style="bottom: 106px" onClick="{{openNew}}"><span class="ic i-plus"></span></button>
+    <button class="fab" aria-label="{{fabLabel}}" style="bottom: 106px" onClick="{{fabClick}}"><span class="ic i-plus"></span></button>
   </sc-if>
 
   <sc-if value="{{formOpen}}" hint-placeholder-val="{{false}}">
@@ -152,9 +296,123 @@ a{color:#1ec98a}a:hover{color:#5fe0b0}
       </div>
     </div>
   </sc-if>
+
+  <sc-if value="{{hfOpen}}" hint-placeholder-val="{{false}}">
+    <sc-if value="{{isDesktop}}" hint-placeholder-val="{{true}}"><div class="scrim" onClick="{{close}}"></div></sc-if>
+    <div class="{{flowBox}}" role="dialog" aria-label="Add Holding" style="bottom: {{flowBottom}}; top: {{hfTop}}; display: flex; flex-direction: column; overflow: hidden; max-height: {{hfMaxH}}">
+      <sc-if value="{{isDesktop}}" hint-placeholder-val="{{true}}">
+        <button class="fm-x" aria-label="Close" onClick="{{close}}">×</button>
+        <div class="fm-head" style="padding-top: 20px"><span class="fm-head-ic"><span class="ic i-plus"></span></span>Add Holding</div>
+      </sc-if>
+      <sc-if value="{{isPhone}}" hint-placeholder-val="{{false}}">
+        <div class="fm-full-head"><span class="fm-head-ic"><span class="ic i-plus"></span></span>Add Holding</div>
+      </sc-if>
+      <div class="{{bodyCls}}" style="flex: 0 1 auto; min-height: 0; overflow-y: auto">
+        <div class="field">
+          <div class="field-lbl">Symbol <em class="req">*</em></div>
+          <div class="fld" style="justify-content: space-between">{{hf.sym}}<span class="ic i-search" style="color: var(--t3)"></span></div>
+          <sc-if value="{{hf.found}}" hint-placeholder-val="{{true}}">
+            <div style="display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-top: 8px; padding: 10px 12px; border-radius: 10px; border: 1px solid rgba(30,201,138,0.35); background: rgba(30,201,138,0.08)">
+              <div style="min-width: 0">
+                <div style="font-size: 13.5px; font-weight: 600; color: var(--t1); overflow: hidden; text-overflow: ellipsis; white-space: nowrap">{{hf.fName}}</div>
+                <div style="font-size: 12px; color: var(--t3)">{{hf.fSub}}</div>
+              </div>
+              <div style="text-align: right; flex: 0 0 auto">
+                <div class="num" style="font-size: 14px; font-weight: 600; color: var(--t1)">{{hf.fPrice}}</div>
+                <div style="font-size: 11.5px; color: var(--pos)">{{hf.fToday}}</div>
+              </div>
+            </div>
+            <div class="field-hint">{{hf.fHint}}</div>
+          </sc-if>
+          <sc-if value="{{hf.manual}}" hint-placeholder-val="{{false}}">
+            <div class="field-hint">Not found. Type the name and price yourself.</div>
+          </sc-if>
+        </div>
+        <div class="field"><div class="field-lbl">Name</div><div class="fld">{{hf.name}}</div></div>
+        <div class="field">
+          <div class="field-lbl">Currency <em class="req">*</em></div>
+          <div class="seg full">
+            <sc-for list="{{hfCurs}}" as="c" hint-placeholder-count="5"><button class="{{c.cls}}" onClick="{{c.pick}}">{{c.label}}</button></sc-for>
+          </div>
+        </div>
+        <div class="field">
+          <div class="field-lbl">Type <em class="req">*</em></div>
+          <div class="seg full">
+            <sc-for list="{{hfTypes}}" as="t" hint-placeholder-count="6"><button class="{{t.cls}}">{{t.label}}</button></sc-for>
+          </div>
+        </div>
+        <div class="fm-row">
+          <div class="field"><div class="field-lbl">Units <em class="req">*</em></div><div class="fld">{{hf.units}}</div></div>
+          <div class="field"><div class="field-lbl">Avg Cost Price <em class="req">*</em></div><div class="fld cur focus"><span class="cur-tag" style="font-size: 12px">{{hf.cur}}</span>{{hf.avg}}</div></div>
+        </div>
+        <sc-if value="{{hf.manual}}" hint-placeholder-val="{{false}}">
+          <div class="field">
+            <div class="field-lbl">Current Price <em class="req">*</em></div>
+            <div class="fld cur"><span class="cur-tag" style="font-size: 12px">{{hf.cur}}</span>{{hf.price}}</div>
+            <div class="field-hint">Change it later in the box on the holding’s card.</div>
+          </div>
+        </sc-if>
+        <div style="display: flex; flex-direction: column; gap: 8px; padding: 12px 14px; border-radius: 10px; background: rgba(255,255,255,0.03); border: 1px solid var(--line-soft)">
+          <div style="display: flex; justify-content: space-between; align-items: baseline; gap: 10px"><span style="font-size: 13px; color: var(--t2)">Cost</span><span class="num" style="font-size: 14px; font-weight: 600; color: var(--t1)">{{hf.cost}}</span></div>
+          <div style="display: flex; justify-content: space-between; align-items: baseline; gap: 10px"><span style="font-size: 13px; color: var(--t2)">Worth now</span><span class="num" style="font-size: 14px; font-weight: 600; color: {{hf.worthColor}}">{{hf.worth}}</span></div>
+        </div>
+      </div>
+      <div class="{{footCls}}">
+        <div class="fm-foot-right"><button class="btn-pill ghost" onClick="{{close}}">Cancel</button><button class="btn-pill primary">Add Holding</button></div>
+      </div>
+    </div>
+  </sc-if>
+
+  <sc-if value="{{flowOpen}}" hint-placeholder-val="{{false}}">
+    <sc-if value="{{isDesktop}}" hint-placeholder-val="{{true}}"><div class="scrim" onClick="{{close}}"></div></sc-if>
+    <div class="{{flowBox}}" role="dialog" aria-label="{{ff.title}}" style="bottom: {{flowBottom}}; top: {{flowTop}}; display: flex; flex-direction: column; overflow: hidden; max-height: {{flowMaxH}}">
+      <sc-if value="{{isDesktop}}" hint-placeholder-val="{{true}}">
+        <button class="fm-x" aria-label="Close" onClick="{{close}}">×</button>
+        <div class="fm-head" style="padding-top: 20px"><span class="fm-head-ic"><span class="{{ff.icon}}"></span></span>{{ff.title}}</div>
+      </sc-if>
+      <sc-if value="{{isPhone}}" hint-placeholder-val="{{false}}">
+        <div class="fm-full-head"><span class="fm-head-ic"><span class="{{ff.icon}}"></span></span>{{ff.title}}</div>
+      </sc-if>
+      <div class="{{bodyCls}}" style="flex: 0 1 auto; min-height: 0; overflow-y: auto">
+        <sc-if value="{{showCashForm}}" hint-placeholder-val="{{false}}">
+          <div class="field-hint" style="margin: 0">Money sitting in your broker accounts that isn’t in any holding yet, like a deposit you haven’t invested or dividends paid as cash. Check your broker app and type it here.</div>
+          <div class="fm-row">
+            <div class="field"><div class="field-lbl">Cash at Broker <em class="req">*</em></div><div class="fld cur focus"><span class="cur-tag">RM</span>2,114.55</div></div>
+            <div class="field"><div class="field-lbl">As Of <em class="req">*</em></div><div class="fld" style="justify-content: space-between">30/11/2026<span class="ic i-calendar" style="color: var(--t2)"></span></div></div>
+          </div>
+          <div class="field-hint" style="margin: 0">Cash in USD: type what it is worth in RM today.</div>
+        </sc-if>
+        <sc-if value="{{showTotalsForm}}" hint-placeholder-val="{{false}}">
+          <div class="field-hint" style="margin: 0">Type the totals from your broker apps. Change them whenever you put money in or take it out.</div>
+          <div class="fm-row">
+            <div class="field"><div class="field-lbl">Total Deposited <em class="req">*</em></div><div class="fld cur focus"><span class="cur-tag">RM</span>65,000.00</div></div>
+            <div class="field"><div class="field-lbl">Total Withdrawn</div><div class="fld cur"><span class="cur-tag">RM</span>5,000.00</div></div>
+          </div>
+          <div style="display: flex; justify-content: space-between; align-items: baseline; padding: 10px 14px; border-radius: 10px; background: rgba(255,255,255,0.03); border: 1px solid var(--line-soft)">
+            <span style="font-size: 13px; color: var(--t2)">Net deposited</span>
+            <span class="num" style="font-size: 15px; font-weight: 700; color: var(--t1)">RM 60,000.00</span>
+          </div>
+        </sc-if>
+        <sc-if value="{{showLogForm}}" hint-placeholder-val="{{false}}">
+          <div class="field">
+            <div class="field-lbl">Type</div>
+            <div class="seg full"><button class="{{depCls}}" onClick="{{pickDep}}">Deposit</button><button class="{{wdCls}}" onClick="{{pickWd}}">Withdraw</button></div>
+          </div>
+          <div class="fm-row">
+            <div class="field"><div class="field-lbl">Amount <em class="req">*</em></div><div class="fld cur ph focus"><span class="cur-tag">RM</span>0.00</div></div>
+            <div class="field"><div class="field-lbl">Date <em class="req">*</em></div><div class="fld" style="justify-content: space-between">30/11/2026<span class="ic i-calendar" style="color: var(--t2)"></span></div></div>
+          </div>
+          <div class="field"><div class="field-lbl">Note</div><div class="fld ph">{{ff.notePh}}</div></div>
+        </sc-if>
+      </div>
+      <div class="{{footCls}}">
+        <div class="fm-foot-right"><button class="btn-pill ghost" onClick="{{close}}">Cancel</button><button class="btn-pill primary">{{ff.primary}}</button></div>
+      </div>
+    </div>
+  </sc-if>
 </div>
 </x-dc>
-<script type="text/x-dc" data-dc-script data-props='{"size":{"editor":"enum","options":["desktop","phone"],"default":"desktop"},"form":{"editor":"enum","options":["none","new","edit"],"default":"none"},"proposed":{"editor":"boolean","default":true},"$preview":{"width":1440,"height":900}}'>
+<script type="text/x-dc" data-dc-script data-props='{"size":{"editor":"enum","options":["desktop","phone"],"default":"desktop"},"form":{"editor":"enum","options":["none","new","edit","flow"],"default":"none"},"flow":{"editor":"enum","options":["none","totals","log"],"default":"log"},"tab":{"editor":"enum","options":["holdings","deposits","allocation"],"default":"holdings"},"cards":{"editor":"enum","options":["live","new"],"default":"new"},"hform":{"editor":"enum","options":["live","new"],"default":"new"},"hcur":{"editor":"enum","options":["USD","MYR"],"default":"USD"},"proposed":{"editor":"boolean","default":true},"$preview":{"width":1440,"height":900}}'>
 class Component extends DCLogic {
   renderVals() {
     const s = this.state || {};
@@ -171,11 +429,29 @@ class Component extends DCLogic {
       ['MAYBANK', 'Malayan Banking Bhd', 'Stock', 'MYR', 2000, 9.85, 9.54, 24.71, '#fa8c16'],
       ['NVDA', 'NVIDIA Corp', 'Stock', 'USD', 15, 85.4, 140.22, 12.12, '#1677ff']
     ];
+    // cards = new: the holding card redesign proposed 30 Nov 2026 (symbol once, more details). Sample day changes and update times.
+    // MAYBANK is priced from TradingView in the new cards (Bursa, about 15 min behind), so it gets Today and no price box.
+    const today = { VGT: 2.51, BTC: -1.24, MAYBANK: 0.19, NVDA: 1.83 };
+    const updatedAt = { VGT: 'Price at US close, 28 Nov', BTC: 'Price updated 2 h ago', MAYBANK: 'Bursa price, 15 min ago', NVDA: 'Price at US close, 28 Nov' };
     const holdings = rows.map(([symbol, name, type, cur, qty, avg, price, weight, color]) => {
       const value = qty * price, cost = qty * avg, gain = value - cost;
       const pct = (gain / cost) * 100;
       const up = gain >= 0;
+      const d = today[symbol];
+      const units = qty.toLocaleString('en-MY', { maximumFractionDigits: 4 });
+      const gl = (up ? '+' : '−') + ' ' + n2(gain);
       return {
+        title: name || symbol,
+        meta: type + ' · ' + cur + ' · ' + units + (qty === 1 ? ' unit' : ' units'),
+        valueRm: cur === 'MYR' ? '' : '≈ RM ' + n2((weight / 100) * 77222.82),
+        updated: updatedAt[symbol] || '',
+        stats: [
+          { label: 'Today', val: d == null ? '—' : (d >= 0 ? '+' : '−') + Math.abs(d).toFixed(2) + '%', color: d == null ? 'var(--t3)' : (d >= 0 ? 'var(--pos)' : 'var(--neg)') },
+          { label: 'Avg cost', val: n2(avg), color: 'var(--t1)' },
+          { label: 'Cost', val: n2(cost), color: 'var(--t1)' },
+          { label: 'Gain / Loss', val: gl, color: up ? 'var(--pos)' : 'var(--neg)' },
+          { label: 'Return', val: (up ? '+' : '−') + Math.abs(pct).toFixed(1) + '%', color: up ? 'var(--pos)' : 'var(--neg)' }
+        ],
         symbol, name, hasName: !!name, type, cur, color,
         short: symbol.slice(0, 3),
         tint: 'color-mix(in oklab, ' + color + ' 22%, transparent)',
@@ -197,7 +473,102 @@ class Component extends DCLogic {
     const f = edit
       ? { title: 'Edit Holding', icon: 'ic i-edit', sym: 'VGT', symCls: 'fld', name: 'Vanguard Information Technology ETF', nameCls: 'fld', qty: '10', qtyCls: 'fld', avg: '520', avgCls: 'fld cur', cur: 'USD', primary: 'Save Changes' }
       : { title: 'Add Holding', icon: 'ic i-plus', sym: 'e.g. VGT', symCls: 'fld ph focus', name: 'e.g. Vanguard Information Technology ETF', nameCls: 'fld ph', qty: '0', qtyCls: 'fld ph', avg: '0.00', avgCls: 'fld cur ph', cur: 'MYR', primary: 'Add Holding' };
+    // flow: deposits and withdrawals, proposed 30 Nov 2026. none = the live page; totals = option A (two totals you type); log = option B (one entry per deposit or withdrawal).
+    const flow = this.props.flow ?? 'log';
+    const isTotals = flow === 'totals', isLog = flow === 'log';
+    const wd = (s.flowType ?? 'deposit') === 'withdraw';
+    const flows = [
+      ['Deposit', '2 Nov 2026', 'Monthly top-up', 2000],
+      ['Withdraw', '15 Oct 2026', 'Moved to savings', -5000],
+      ['Deposit', '2 Oct 2026', 'Monthly top-up', 2000],
+      ['Deposit', '2 Sep 2026', 'Monthly top-up', 2000],
+      ['Deposit', '2 Aug 2026', 'Monthly top-up', 2000],
+      ['Deposit', '2 Jul 2026', 'Monthly top-up', 2000],
+      ['Deposit', '12 Jun 2026', 'Bonus', 10000],
+      ['Deposit', '2 Jun 2026', 'Monthly top-up', 2000]
+    ].map(([kind, date, note, amt]) => ({
+      kind, sub: date + ' · ' + note,
+      amount: (amt >= 0 ? '+ ' : '− ') + 'RM ' + n2(amt),
+      color: amt >= 0 ? 'var(--pos)' : 'var(--t1)'
+    }));
+    const cashForm = form === 'cash';
+    const ff = cashForm
+      ? { title: 'Cash at broker', icon: 'ic i-wallet', primary: 'Save Changes', notePh: '' }
+      : isTotals
+      ? { title: 'Deposits & withdrawals', icon: 'ic i-edit', primary: 'Save Changes', notePh: '' }
+      : { title: wd ? 'Withdraw' : 'Deposit', icon: wd ? 'ic i-wallet' : 'ic i-plus', primary: wd ? 'Add Withdrawal' : 'Add Deposit', notePh: wd ? 'e.g. Moved to savings' : 'e.g. Monthly top-up' };
+    // Option B splits the page in two tabs, like Transactions' List | Insights: Holdings (the live page) and Deposits.
+    const tab = s.tab ?? this.props.tab ?? 'holdings';
+    const onDep = isLog && tab === 'deposits';
+    const openDep = () => this.setState({ form: 'flow', flowType: 'deposit' });
+    const cardsNew = (this.props.cards ?? 'new') === 'new';
+    // hform = new: the Add Holding redesign proposed 30 Nov 2026 (full-screen on phone, symbol look-up, no Color, Current Price for non-USD).
+    const hfNew = (this.props.hform ?? 'new') === 'new';
+    const hcur = s.hcur ?? this.props.hcur ?? 'USD';
+    const hfUsd = hcur === 'USD';
+    const hf = hfUsd
+      ? { sym: 'VGT', found: true, manual: false, name: 'Vanguard Information Technology ETF', cur: 'USD', type: 'ETF', units: '10', avg: '98.50', price: '',
+          fName: 'Vanguard Information Technology ETF', fSub: 'ETF · US-listed · priced in USD', fPrice: 'USD 105.13', fToday: '+2.51% today',
+          fHint: 'Found on Finnhub. Name, type and currency are filled in below, and the price updates by itself.',
+          cost: 'USD 985.00 · ≈ RM 4,383.25', worth: 'USD 1,051.30 · + USD 66.30', worthColor: 'var(--pos)' }
+      // Bursa (proposed 30 Nov 2026): looked up and priced from TradingView's free screener, by the short name (MAYBANK, SPSETIA), not the 4-digit code.
+      : { sym: 'maybank', found: true, manual: false, name: 'Malayan Banking Bhd.', cur: 'MYR', type: 'Stock', units: '2,000', avg: '9.85', price: '',
+          fName: 'Malayan Banking Bhd. · MAYBANK', fSub: 'Stock · Bursa Malaysia · code 1155', fPrice: 'RM 10.36', fToday: '+0.19% today',
+          fHint: 'Found on TradingView. Saved as MAYBANK. Search by name or short name (e.g. “setia” finds SPSETIA, code 8664); the 4-digit code alone doesn’t find it.',
+          cost: 'RM 19,700.00', worth: 'RM 20,720.00 · + RM 1,020.00', worthColor: 'var(--pos)' };
+    const hfCurs = ['USD', 'MYR', 'SGD', 'EUR', 'GBP'].map((c) => ({ label: c, cls: c === hcur ? 'on' : '', pick: () => { if (c === 'USD' || c === 'MYR') this.setState({ hcur: c }); } }));
+    const hfTypes = ['ETF', 'Stock', 'Crypto', 'Bond', 'Fund', 'REIT'].map((t) => ({ label: t, cls: t === hf.type ? 'on' : '' }));
+    // With the new cards (row 12) the Allocation panel becomes a third tab: by holding, by type, by currency.
+    const onAlloc = isLog && cardsNew && tab === 'allocation';
+    const TOTAL = 77222.82;
+    const conic = (parts) => { let a = 0; return 'conic-gradient(' + parts.map((p) => { const s0 = a; a += p[1]; return p[0] + ' ' + s0.toFixed(2) + '% ' + a.toFixed(2) + '%'; }).join(', ') + ')'; };
+    const mkChart = (title, sub, centerLabel, parts, foot) => ({
+      title, sub, centerLabel, centerVal: 'RM ' + n2(TOTAL), donut: conic(parts.map((p) => [p[1], p[2]])),
+      label: title + ': ' + parts.map((p) => p[0] + ' ' + p[2].toFixed(1) + '%').join(', '),
+      legend: parts.map((p) => ({ name: p[0], color: p[1], pct: p[2].toFixed(1) + '%', amt: 'RM ' + n2((p[2] / 100) * TOTAL) })),
+      foot: foot || '', hasFoot: !!foot
+    });
+    const charts = [
+      mkChart('By holding', '4 holdings', 'Value', rows.map((r) => [r[0], r[8], r[7]])),
+      mkChart('By type', '3 types', 'Value', [['ETF', '#1677ff', 36.95], ['Stock', '#fa8c16', 36.83], ['Crypto', '#722ed1', 26.22]]),
+      mkChart('By currency', '2 currencies', 'Value in RM', [['USD', '#1ec98a', 75.29], ['MYR', '#faad14', 24.71]],
+        'USD holdings (VGT, BTC, NVDA) are counted at today’s rate, 1 USD = RM 4.45. If the dollar falls, this part of your portfolio is worth less in ringgit even when the prices don’t move.')
+    ];
     return {
+      // eyeOn: the hide-amounts eye (approved 30 Nov 2026, row 14), drawn shown. Off on Before boards or with privacy="off".
+      eyeOn: P && this.props.privacy !== 'off',
+      isTotals, isLog, flows, ff,
+      charts, showAlloc: onAlloc, allocInRail: !cardsNew,
+      allocCols: phone ? 'minmax(0, 1fr)' : 'repeat(3, minmax(0, 1fr))',
+      tabs: (cardsNew ? [['holdings', 'Holdings'], ['deposits', 'Deposits'], ['allocation', 'Allocation']] : [['holdings', 'Holdings'], ['deposits', 'Deposits']]).map(([k, label]) => ({ label, cls: k === tab ? 'on' : '', pick: () => this.setState({ tab: k }) })),
+      tabsW: phone ? '100%' : (cardsNew ? '420px' : '340px'),
+      showHoldings: !onDep && !onAlloc, showDeposits: onDep,
+      showAddHolding: !phone && !onDep,
+      histPad: phone ? '14px 16px 4px' : '18px 22px 6px',
+      fabClick: onDep ? openDep : () => this.setState({ form: 'new' }),
+      fabLabel: onDep ? 'Add deposit' : 'Add holding',
+      flowOpen: (form === 'flow' || cashForm) && flow !== 'none',
+      showCashForm: cashForm, showTotalsForm: isTotals && !cashForm, showLogForm: isLog && !cashForm,
+      openCash: () => this.setState({ form: 'cash' }),
+      cardsNew: cardsNew, cardsLive: !cardsNew,
+      heroInList: phone && cardsNew, heroInRail: !(phone && cardsNew),
+      railOrder: phone && cardsNew ? '1' : '0',
+      statCols: phone ? 'repeat(3, minmax(0, 1fr))' : 'repeat(6, minmax(0, 1fr))',
+      statGap: phone ? '12px 10px' : '16px',
+      statLbl: phone ? '10.5px' : '11.5px', statVal: phone ? '14px' : '15px',
+      depCls: wd ? '' : 'on', wdCls: wd ? 'on' : '',
+      pickDep: () => this.setState({ flowType: 'deposit' }),
+      pickWd: () => this.setState({ flowType: 'withdraw' }),
+      openFlow: () => this.setState({ form: 'flow' }),
+      openDeposit: () => this.setState({ form: 'flow', flowType: 'deposit' }),
+      openWithdraw: () => this.setState({ form: 'flow', flowType: 'withdraw' }),
+      editBtnCls: phone ? 'icon-btn' : 'icon-btn sm',
+      flowBtnH: phone ? '44px' : '38px',
+      flowBox: phone ? 'fm-full' : 'fm-modal',
+      flowTop: phone ? '0px' : '60px', flowBottom: phone ? '90px' : 'auto',
+      flowMaxH: phone ? 'none' : 'calc(100% - 120px)',
+      bodyCls: 'fm-body' + (phone ? ' fm-body-bar' : ''),
+      footCls: 'fm-foot' + (phone ? ' fm-foot-bar' : ''),
       size: phone ? 'phone' : 'desktop', isPhone: phone, isDesktop: !phone, proposed: P,
       heroGain: '+' + sp + 'RM 19,337.37',
       navHint: phone ? '402px,90px' : '200px,900px',
@@ -205,6 +576,8 @@ class Component extends DCLogic {
       rootDir: phone ? 'column-reverse' : 'row',
       pad: phone ? '12px 12px 84px' : '24px',
       h1Size: phone ? '22px' : '26px',
+      // tbStyle: the title row's height (built 1 Dec 2026, PR 37). Phone: exactly the title's height, so the 44px eye and the 40px search or refresh overhang it; 20px under the title on every page. Desktop: at least the eye's height, so a page without it lines up; 22.5px under the title.
+      tbStyle: phone ? 'height: 33px' : 'min-height: 44px',
       gridCols: phone ? 'minmax(0, 1fr)' : '340px minmax(0, 1fr)', gridGap: phone ? '12px' : '16px',
       heroSize: phone ? '28px' : '32px',
       holdings, donut,
@@ -215,7 +588,9 @@ class Component extends DCLogic {
       openNew: () => this.setState({ form: 'new' }),
       openEdit: () => this.setState({ form: 'edit' }),
       close: () => this.setState({ form: 'none' }),
-      formOpen: form !== 'none', isEdit: edit, f,
+      formOpen: (form === 'new' && !hfNew) || form === 'edit', isEdit: edit, f,
+      hfOpen: form === 'new' && hfNew, hf, hfCurs, hfTypes,
+      hfTop: phone ? '0px' : '40px', hfMaxH: phone ? 'none' : 'calc(100% - 80px)',
       boxClass: phone ? 'sheet' : 'fm-modal',
       sheetPadB: phone ? '34px' : '0px',
       modalTop: phone ? 'auto' : '60px'

@@ -17,11 +17,14 @@ a{color:#1ec98a}a:hover{color:#5fe0b0}
 <div class="fa-root" style="width: {{rootW}}; height: {{rootH}}; position: relative; overflow: hidden; display: flex; flex-direction: {{rootDir}}">
   <dc-import name="Nav" size="{{size}}" active="recurring" hint-size="{{navHint}}"></dc-import>
   <main style="flex: 1; min-width: 0; min-height: 0; overflow: auto; padding: {{pad}}">
-    <div class="titlebar">
+    <div class="titlebar" style="{{tbStyle}}">
       <h1 class="h1" style="font-size: {{h1Size}}">Recurring</h1>
-      <sc-if value="{{isDesktop}}" hint-placeholder-val="{{true}}">
-        <button class="btn-primary-emerald" onClick="{{openNew}}"><span class="ic i-plus"></span>Add Recurring</button>
-      </sc-if>
+      <div style="display: flex; align-items: center; gap: 10px">
+        <sc-if value="{{eyeOn}}" hint-placeholder-val="{{true}}"><button aria-label="Hide amounts" title="Hide amounts" style="width: 44px; height: 44px; padding: 0; border-radius: 12px; border: 1px solid var(--line); background: transparent; color: var(--t2); display: grid; place-items: center; cursor: pointer"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z"></path><circle cx="12" cy="12" r="3"></circle></svg></button></sc-if>
+        <sc-if value="{{isDesktop}}" hint-placeholder-val="{{true}}">
+          <button class="btn-primary-emerald" onClick="{{openNew}}"><span class="ic i-plus"></span>Add Recurring</button>
+        </sc-if>
+        </div>
     </div>
 
     <div style="display: grid; grid-template-columns: {{gridCols}}; gap: {{gridGap}}; align-items: start">
@@ -136,12 +139,16 @@ class Component extends DCLogic {
       ? { title: 'Edit Recurring', icon: 'ic i-edit', acc: 'Maybank Savings', accCls: 'fld sel', amt: '1,800.00', amtCls: 'fld cur', desc: 'Rent', descCls: 'fld', cat: 'Home', day: '1', dayCls: 'fld', start: '01/01/2026', startCls: 'fld', primary: 'Save Changes' }
       : { title: 'New Recurring', icon: 'ic i-plus', acc: 'Select account', accCls: 'fld sel ph', amt: '0.00', amtCls: 'fld cur ph', desc: 'e.g. Rent, Netflix, Salary', descCls: 'fld ph', cat: '—', day: 'e.g. 1', dayCls: 'fld ph', start: 'dd/mm/yyyy', startCls: 'fld ph', primary: 'Add Recurring' };
     return {
+      // eyeOn: the hide-amounts eye (approved 30 Nov 2026, row 14), drawn shown. Off on Before boards or with privacy="off".
+      eyeOn: this.props.privacy !== 'off',
       size: phone ? 'phone' : 'desktop', isPhone: phone, isDesktop: !phone,
       navHint: phone ? '402px,90px' : '200px,900px',
       rootW: phone ? '402px' : '1440px', rootH: phone ? '874px' : '900px',
       rootDir: phone ? 'column-reverse' : 'row',
       pad: phone ? '12px 12px 84px' : '24px',
       h1Size: phone ? '22px' : '26px',
+      // tbStyle: the title row's height (built 1 Dec 2026, PR 37). Phone: exactly the title's height, so the 44px eye and the 40px search or refresh overhang it; 20px under the title on every page. Desktop: at least the eye's height, so a page without it lines up; 22.5px under the title.
+      tbStyle: phone ? 'height: 33px' : 'min-height: 44px',
       gridCols: phone ? 'minmax(0, 1fr)' : '320px minmax(0, 1fr)', gridGap: phone ? '14px' : '16px',
       bigSize: phone ? '27px' : '30px',
       cardPad: phone ? '16px' : '20px', iconBox: phone ? '36px' : '40px', iconFont: phone ? '18px' : '20px',

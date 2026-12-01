@@ -25,6 +25,9 @@ a{color:#1ec98a}a:hover{color:#5fe0b0}
       </div>
       <div class="menu" style="border-top: 1px solid rgba(255,255,255,0.08); padding-bottom: 8px">
         <span class="menu-item off"><span class="ic i-user"></span><span style="overflow: hidden; text-overflow: ellipsis; white-space: nowrap; min-width: 0; padding-right: 12px">you@example.com</span></span>
+        <sc-if value="{{privOn}}" hint-placeholder-val="{{false}}">
+          <a class="menu-item" href="Privacy-settings.dc.html"><svg viewBox="0 0 24 24" width="1em" height="1em" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="margin-right: 10px; font-size: 14px"><path d="M3 3l18 18"></path><path d="M10.6 5.1A10.8 10.8 0 0 1 12 5c6.4 0 10 7 10 7a17.7 17.7 0 0 1-3.2 4.1"></path><path d="M6.6 6.6C3.8 8.4 2 12 2 12s3.6 7 10 7c1.9 0 3.6-.6 5-1.5"></path><path d="M9.9 9.9a3 3 0 0 0 4.2 4.2"></path></svg>Privacy</a>
+        </sc-if>
         <a class="menu-item" href="SignIn.dc.html"><span class="ic i-logout"></span>Sign Out</a>
         <span class="menu-item"><span class="ic i-menu-fold"></span>Collapse</span>
       </div>
@@ -39,19 +42,23 @@ a{color:#1ec98a}a:hover{color:#5fe0b0}
   </sc-if>
 </div>
 </x-dc>
-<script type="text/x-dc" data-dc-script data-props='{"size":{"editor":"enum","options":["desktop","phone"],"default":"desktop"},"active":{"editor":"enum","options":["dashboard","transactions","budgets","categories","investments","loans","instalments","recurring","more","none"],"default":"transactions"},"proposed":{"editor":"boolean","default":true},"$preview":{"width":200,"height":900}}'>
+<script type="text/x-dc" data-dc-script data-props='{"size":{"editor":"enum","options":["desktop","phone"],"default":"desktop"},"active":{"editor":"enum","options":["dashboard","transactions","budgets","categories","investments","retirement","loans","instalments","recurring","more","none"],"default":"transactions"},"proposed":{"editor":"boolean","default":true},"$preview":{"width":200,"height":900}}'>
 class Component extends DCLogic {
   renderVals() {
     const size = this.props.size ?? 'desktop';
     const active = this.props.active ?? 'transactions';
     const phone = size === 'phone';
-    const board = { dashboard: 'Dashboard', transactions: 'Main', budgets: 'Budgets', categories: 'Categories', investments: 'Investments', loans: 'Loans', instalments: 'Instalments', recurring: 'Recurring' };
+    const board = { dashboard: 'Dashboard', transactions: 'Main', budgets: 'Budgets', categories: 'Categories', investments: 'Investments', retirement: 'Retirement', loans: 'Loans', instalments: 'Instalments', recurring: 'Recurring' };
+    // retirement: the Retirement page, approved 25 Nov 2026, under Investments. Follows proposed unless a board sets it, so the Before boards keep the old menu.
+    const rp = this.props.retirement ?? (this.props.proposed ?? true);
+    const R = rp === true || rp === 'true';
     const items = [
       ['dashboard', 'Dashboard', 'i-dashboard'],
       ['transactions', 'Transactions', 'i-transaction'],
       ['budgets', 'Budgets', 'i-pie-chart'],
       ['categories', 'Categories', 'i-tag'],
       ['investments', 'Investments', 'i-fund'],
+      ...(R ? [['retirement', 'Retirement', 'i-safety']] : []),
       ['loans', 'Loans', (this.props.proposed ?? true) ? 'i-account-book' : 'i-dollar'],
       ['instalments', 'Instalments', 'i-credit-card'],
       ['recurring', 'Recurring', 'i-retweet']
@@ -73,7 +80,10 @@ class Component extends DCLogic {
     // w: the phone's width; home: whether it has a home indicator (34 px under the bar). Default: iPhone 17.
     const W = Number(this.props.w ?? 402);
     const homeOn = !(this.props.home === false || this.props.home === 'false');
+    // privacy: the hide-amounts feature (row 14, built and live since 1 Dec 2026 (PR 36, commit e61ddf3)) adds a Privacy item above Sign Out on desktop.
+    const pv = this.props.privacy ?? (this.props.proposed ?? true);
     return {
+      privOn: pv === true || pv === 'true',
       isDesktop: !phone, isPhone: phone, items, tabs,
       homePad: homeOn ? '34px' : '0px',
       rootW: phone ? W + 'px' : '200px',
