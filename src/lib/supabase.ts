@@ -18,6 +18,21 @@ export const supabase = createClient(url ?? "", anonKey ?? "", {
   },
 });
 
+// Whether this device has a saved sign-in (supabase-js keeps it in
+// localStorage as `sb-<project>-auth-token`). It may be expired: the check that
+// renews it is async, this answers at once, for the first paint only.
+export function hasStoredSession(): boolean {
+  try {
+    for (let i = 0; i < localStorage.length; i++) {
+      const k = localStorage.key(i);
+      if (k && k.startsWith("sb-") && k.endsWith("-auth-token")) return true;
+    }
+  } catch {
+    // Storage blocked: no saved sign-in either.
+  }
+  return false;
+}
+
 // Current user id, for inserts whose RLS WITH CHECK requires user_id = auth.uid().
 // getSession() refreshes a stale token without the extra round trip getUser()
 // costs; the id needn't be authentic client-side since RLS re-checks it.

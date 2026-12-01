@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from "react";
-import { Spin, message } from "antd";
+import { message } from "antd";
 import { useLocation, useNavigate } from "react-router-dom";
 import {
   PlusOutlined,
@@ -14,6 +14,7 @@ import dayjs from "dayjs";
 import relativeTime from "dayjs/plugin/relativeTime";
 import { api } from "@/lib/api";
 import EmptyState from "@/components/common/EmptyState";
+import { RailCardsSkeleton } from "@/components/common/Skeleton";
 import PrivacyToggle from "@/components/common/PrivacyToggle";
 import { MASK, amountsHidden, formatUnits, useAmountsHidden } from "@/lib/privacy";
 import { useIsMobile } from "@/hooks/useIsMobile";
@@ -27,7 +28,7 @@ import {
   type PriceSource,
   type SymbolMatch,
 } from "@/lib/priceService";
-import { getRatesToMYR } from "@/lib/fxService";
+import { getRatesToMYR, peekRatesToMYR } from "@/lib/fxService";
 import {
   Modal,
   FormBody,
@@ -1095,9 +1096,10 @@ function AllocationPanel({
 
 // ─── Page ────────────────────────────────────────────────────────────────────
 export default function Investments() {
-  const [portfolios, setPortfolios] = useState<Portfolio[]>([]);
-  const [flows, setFlows] = useState<Flow[]>([]);
-  const [settings, setSettings] = useState<Record<string, string>>({});
+  // Start from what this tab already loaded, then refresh behind it.
+  const [portfolios, setPortfolios] = useState<Portfolio[]>(() => api.peek<Portfolio[]>("/portfolios") ?? []);
+  const [flows, setFlows] = useState<Flow[]>(() => api.peek<Flow[]>("/investment-flows") ?? []);
+  const [settings, setSettings] = useState<Record<string, string>>(() => api.peek<Record<string, string>>("/settings") ?? {});
   const [loading, setLoading] = useState(true);
   const [refreshing, setRefreshing] = useState(false);
   const [tab, setTab] = useState<Tab>("holdings");
@@ -1108,7 +1110,9 @@ export default function Investments() {
   const [flowKind, setFlowKind] = useState<"deposit" | "withdraw">("deposit");
   const [editingFlow, setEditingFlow] = useState<Flow | null>(null);
   const [cashOpen, setCashOpen] = useState(false);
-  const [rates, setRates] = useState<Record<string, number | null>>({});
+  const [rates, setRates] = useState<Record<string, number | null>>(() =>
+    peekRatesToMYR([...portfolios.flatMap((p) => p.holdings.map((h) => h.currency)), "USD"]),
+  );
   // Re-render the whole page when amounts are hidden or shown.
   useAmountsHidden();
   const isMobile = useIsMobile();
@@ -1392,9 +1396,9 @@ export default function Investments() {
   const best = enriched.length > 0 ? enriched.reduce((a, b) => (b.gainPct > a.gainPct ? b : a)) : null;
   const worst = enriched.length > 0 ? enriched.reduce((a, b) => (b.gainPct < a.gainPct ? b : a)) : null;
 
-  if (loading && holdings.length === 0) {
-    return <Spin size="large" className="flex justify-center mt-20" />;
-  }
+  // First load: title and buttons stay on screen, the data parts are grey
+  // blocks (canvas row 16). A reload after a save keeps what is shown.
+  const skeleton = loading && holdings.length === 0;
 
   const heroPanel = (
     <div className="panel" style={{ padding: "20px 22px", marginBottom: 14 }}>
@@ -1710,9 +1714,15 @@ export default function Investments() {
         />
       </div>
 
-      {tab === "holdings" && holdingsTab}
-      {tab === "deposits" && depositsTab}
-      {tab === "allocation" && allocationTab}
+      {skeleton ? (
+        <RailCardsSkeleton isMobile={isMobile} railWidth={340} cards={3} />
+      ) : (
+        <>
+          {tab === "holdings" && holdingsTab}
+          {tab === "deposits" && depositsTab}
+          {tab === "allocation" && allocationTab}
+        </>
+      )}
 
       <HoldingModal
         open={hModalOpen}

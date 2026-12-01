@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import { useNavigate } from "react-router-dom";
-import { Spin, message } from "antd";
+import { message } from "antd";
 import {
   RiseOutlined,
   PlusOutlined,
@@ -9,7 +9,7 @@ import {
 } from "@ant-design/icons";
 import { api } from "@/lib/api";
 import EmptyState from "@/components/common/EmptyState";
-import { getRatesToMYR } from "@/lib/fxService";
+import { getRatesToMYR, peekRatesToMYR } from "@/lib/fxService";
 import { MASK, amountsHidden, maskMoney, useAmountsHidden } from "@/lib/privacy";
 import PrivacyToggle from "@/components/common/PrivacyToggle";
 import { useIsMobile } from "@/hooks/useIsMobile";
@@ -17,6 +17,7 @@ import { useFabAction } from "@/hooks/useFabAction";
 import { EmojiIcon } from "@/components/common/CategoryIcon";
 import { accountEmoji, loanEmoji } from "@/lib/typeEmoji";
 import CategoryGrid from "@/components/common/CategoryGrid";
+import { Busy, Sk, SkGroups } from "@/components/common/Skeleton";
 import {
   Modal,
   FormBody,
@@ -29,15 +30,12 @@ import {
   useFormState,
 } from "@/components/forms/FormKit";
 
-interface DashboardData {
-  netWorth: number;
-  totalAssets: number;
-  totalLiabilities: number;
+// GET /dashboard: cash flow only. Net worth is worked out below from the
+// accounts, loans, instalments and portfolios this page loads anyway.
+interface CashflowData {
   monthlyIncome: number;
   monthlyExpense: number;
   yearlyGain: number;
-  accountCount: number;
-  loanCount: number;
 }
 
 interface Account {
@@ -380,9 +378,8 @@ function useKpiFontSize(deps: unknown[]) {
     setSize(Math.max(KPI_MIN_PX, next));
   }, []);
 
-  // Refit when the numbers change. The pills may not be mounted yet on the
-  // first run (the page shows a spinner while loading), so the observer is
-  // re-attached with the same deps.
+  // Refit when the numbers change: while loading the pills hold grey blocks,
+  // so the fit is redone (and the observer re-attached) once the data lands.
   useLayoutEffect(fit, [fit, ...deps]);
 
   useEffect(() => {
@@ -407,7 +404,8 @@ function MiniStat({
   fontSize,
 }: {
   label: string;
-  value: string;
+  /** null while loading: a grey block in its place. */
+  value: string | null;
   color?: string;
   icon: React.ReactNode;
   onClick?: () => void;
@@ -433,7 +431,7 @@ function MiniStat({
           color: color ?? "var(--t1)",
         }}
       >
-        <span>{value}</span>
+        {value == null ? <Sk w="64%" h="0.8em" inline /> : <span className="fade-in">{value}</span>}
       </div>
     </div>
   );
@@ -699,39 +697,53 @@ interface PortfolioLite {
 }
 
 export default function Dashboard() {
-  const [data, setData] = useState<DashboardData | null>(null);
-  const [accounts, setAccounts] = useState<Account[]>([]);
-  const [loans, setLoans] = useState<LoanLite[]>([]);
-  const [instalments, setInstalments] = useState<LoanLite[]>([]);
-  const [portfolios, setPortfolios] = useState<PortfolioLite[]>([]);
-  const [rates, setRates] = useState<Record<string, number | null>>({});
+  // Start from what this tab already loaded (api.peek), so a second visit
+  // shows the figures at once and refreshes them behind.
+  const [data, setData] = useState<CashflowData | null>(() => api.peek<CashflowData>("/dashboard") ?? null);
+  const [accounts, setAccounts] = useState<Account[]>(() => api.peek<Account[]>("/accounts") ?? []);
+  const [loans, setLoans] = useState<LoanLite[]>(() => api.peek<LoanLite[]>("/loans") ?? []);
+  const [instalments, setInstalments] = useState<LoanLite[]>(() => api.peek<LoanLite[]>("/instalments") ?? []);
+  const [portfolios, setPortfolios] = useState<PortfolioLite[]>(() => api.peek<PortfolioLite[]>("/portfolios") ?? []);
+  const [rates, setRates] = useState<Record<string, number | null>>(() =>
+    peekRatesToMYR(portfolios.flatMap((p) => p.holdings.map((h) => h.currency))),
+  );
   const [loading, setLoading] = useState(true);
   const [modalOpen, setModalOpen] = useState(false);
   const [editing, setEditing] = useState<Account | null>(null);
   const [tab, setTab] = useState<"accounts" | "allocation">("accounts");
   const [incomeOpen, setIncomeOpen] = useState(false);
-  const [incomeOverride, setIncomeOverride] = useState<number | null>(null);
+  const [incomeOverride, setIncomeOverride] = useState<number | null>(() =>
+    parseStoredIncome(api.peek<Record<string, string>>("/settings")?.[INCOME_SETTING_KEY]),
+  );
   const isMobile = useIsMobile();
   const navigate = useNavigate();
   const hidden = useAmountsHidden(); // re-render when the eye flips
   const kpi = useKpiFontSize([data, loans, incomeOverride, hidden, loading]);
 
+  // Everything in one parallel batch. The MYR rates for holding currencies
+  // follow the portfolios inside the batch (cached across reloads), so the
+  // first paint already shows investments in MYR.
   const load = () => {
     setLoading(true);
     return Promise.all([
-      api.get<DashboardData>("/dashboard"),
+      api.get<CashflowData>("/dashboard"),
       api.get<Account[]>("/accounts"),
       api.get<LoanLite[]>("/loans"),
       api.get<LoanLite[]>("/instalments"),
-      api.get<PortfolioLite[]>("/portfolios"),
+      api.get<PortfolioLite[]>("/portfolios").then(async (p) => {
+        const currencies = p.flatMap((pf) => pf.holdings.map((h) => h.currency));
+        const r = currencies.length ? await getRatesToMYR(currencies) : {};
+        return [p, r] as const;
+      }),
       api.get<Record<string, string>>("/settings"),
     ])
-      .then(([d, a, l, inst, p, s]) => {
+      .then(([d, a, l, inst, [p, r], s]) => {
         setData(d);
         setAccounts(a);
         setLoans(l);
         setInstalments(inst);
         setPortfolios(p);
+        setRates(r);
         setIncomeOverride(parseStoredIncome(s[INCOME_SETTING_KEY]));
       })
       .finally(() => setLoading(false));
@@ -741,19 +753,23 @@ export default function Dashboard() {
     load();
   }, []);
 
-  // Resolve MYR rates for every holding currency so portfolio values can be
-  // shown as a single MYR figure on the dashboard (mirrors the Investments page).
-  const holdingCurrencies = useMemo(
-    () => portfolios.flatMap((p) => p.holdings.map((h) => h.currency)),
-    [portfolios],
-  );
-  useEffect(() => {
-    if (holdingCurrencies.length === 0) {
-      setRates({});
-      return;
+  // Net worth: active accounts at face value (credit cards and loan accounts
+  // as debt), plus holdings in MYR, minus what's left on loans and instalments.
+  const totals = useMemo(() => {
+    let assets = 0;
+    let liabilities = 0;
+    for (const a of accounts) {
+      if (!a.isActive) continue;
+      if (a.type === "credit_card" || a.type === "loan") liabilities += Math.abs(Number(a.balance));
+      else assets += Number(a.balance);
     }
-    getRatesToMYR(holdingCurrencies).then(setRates);
-  }, [holdingCurrencies]);
+    for (const h of portfolios.flatMap((p) => p.holdings)) {
+      // Market price when known, else cost basis; parity when no FX rate.
+      assets += Number(h.quantity) * Number(h.currentPrice ?? h.avgCostPrice) * (rates[h.currency] ?? 1);
+    }
+    for (const l of [...loans, ...instalments]) liabilities += l.remainingBalance;
+    return { assets, liabilities, netWorth: assets - liabilities };
+  }, [accounts, portfolios, rates, loans, instalments]);
 
   const openCreate = () => {
     setEditing(null);
@@ -906,13 +922,13 @@ export default function Dashboard() {
     });
   }, [displayAccounts]);
 
-  if (loading && !data) {
-    return <Spin size="large" className="flex justify-center mt-20" />;
-  }
+  // First load: the page draws at once and only the figures and rows are
+  // grey blocks (canvas row 16). A reload after a save keeps the old figures.
+  const skeleton = loading && !data;
 
-  const netWorth = data?.netWorth ?? 0;
-  const totalAssets = data?.totalAssets ?? 0;
-  const totalLiabilities = data?.totalLiabilities ?? 0;
+  const netWorth = totals.netWorth;
+  const totalAssets = totals.assets;
+  const totalLiabilities = totals.liabilities;
   const monthlyIncome = data?.monthlyIncome ?? 0;
   const monthlyExpense = data?.monthlyExpense ?? 0;
   // Yearly gain = actual net (income − expenses) over the trailing 12 months.
@@ -967,7 +983,13 @@ export default function Dashboard() {
           color: netWorth < 0 ? "var(--neg)" : "var(--t1)",
         }}
       >
-        {netWorth < 0 ? "− " : ""}RM {fmt(Math.abs(netWorth))}
+        {skeleton ? (
+          <Sk w="72%" h="0.8em" inline />
+        ) : (
+          <span className="fade-in">
+            {netWorth < 0 ? "− " : ""}RM {fmt(Math.abs(netWorth))}
+          </span>
+        )}
       </div>
       <div
         style={{
@@ -987,7 +1009,7 @@ export default function Dashboard() {
               fontVariantNumeric: "tabular-nums",
             }}
           >
-            RM {fmt(totalAssets)}
+            {skeleton ? <Sk w={92} h="0.9em" inline /> : <span className="fade-in">RM {fmt(totalAssets)}</span>}
           </div>
         </div>
         <div style={{ textAlign: "right" }}>
@@ -1000,7 +1022,7 @@ export default function Dashboard() {
               fontVariantNumeric: "tabular-nums",
             }}
           >
-            RM {fmt(totalLiabilities)}
+            {skeleton ? <Sk w={92} h="0.9em" inline /> : <span className="fade-in">RM {fmt(totalLiabilities)}</span>}
           </div>
         </div>
       </div>
@@ -1016,14 +1038,14 @@ export default function Dashboard() {
         <MiniStat
           icon={<ArrowUpOutlined />}
           label="Income"
-          value={`RM ${fmt(monthlyIncome)}`}
+          value={skeleton ? null : `RM ${fmt(monthlyIncome)}`}
           color="var(--pos)"
           fontSize={kpi.size}
         />
         <MiniStat
           icon={<ArrowDownOutlined />}
           label="Expenses"
-          value={`RM ${fmt(monthlyExpense)}`}
+          value={skeleton ? null : `RM ${fmt(monthlyExpense)}`}
           color="var(--neg)"
           fontSize={kpi.size}
         />
@@ -1032,15 +1054,15 @@ export default function Dashboard() {
         <MiniStat
           icon={<RiseOutlined />}
           label="Yearly gain"
-          value={`${yearlyGain >= 0 ? "+ " : "− "}RM ${fmt(Math.abs(yearlyGain))}`}
+          value={skeleton ? null : `${yearlyGain >= 0 ? "+ " : "− "}RM ${fmt(Math.abs(yearlyGain))}`}
           color={yearlyGain >= 0 ? "var(--pos)" : "var(--neg)"}
           fontSize={kpi.size}
         />
         <MiniStat
           icon={<ScaleIcon />}
           label="Debt service ratio"
-          value={dsrText}
-          onClick={hidden ? undefined : () => setIncomeOpen(true)}
+          value={skeleton ? null : dsrText}
+          onClick={skeleton || hidden ? undefined : () => setIncomeOpen(true)}
           fontSize={kpi.size}
         />
       </div>
@@ -1099,11 +1121,23 @@ export default function Dashboard() {
 
       {/* tabbed list */}
       <div className="panel" style={{ overflow: "hidden", display: "flex", flexDirection: "column" }}>
-        {tab === "accounts" ? (
+        {skeleton ? (
+          <Busy style={isMobile ? undefined : { display: "grid", gridTemplateColumns: "1fr 1fr" }}>
+            <div>
+              <SkGroups groups={[4, 3]} head="grp-head" />
+            </div>
+            {!isMobile && (
+              <div style={{ borderLeft: "1px solid var(--line-soft)" }}>
+                <SkGroups groups={[3, 2]} head="grp-head" />
+              </div>
+            )}
+          </Busy>
+        ) : tab === "accounts" ? (
           displayAccounts.length === 0 ? (
             <EmptyState emoji="bank">No accounts yet — add your first account</EmptyState>
           ) : (
             <div
+              className="fade-in"
               style={
                 isMobile
                   ? undefined

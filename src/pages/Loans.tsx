@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useState } from "react";
-import { Spin, message, ColorPicker } from "antd";
+import { message, ColorPicker } from "antd";
 import { useLocation, useNavigate } from "react-router-dom";
 import {
   PlusOutlined,
@@ -12,6 +12,7 @@ import {
 } from "@ant-design/icons";
 import { api } from "@/lib/api";
 import EmptyState from "@/components/common/EmptyState";
+import { RailCardsSkeleton } from "@/components/common/Skeleton";
 import PrivacyToggle from "@/components/common/PrivacyToggle";
 import { MASK, amountsHidden, maskMoney, useAmountsHidden } from "@/lib/privacy";
 import { useIsMobile } from "@/hooks/useIsMobile";
@@ -745,7 +746,7 @@ function LoanEventsModal({
 }
 
 export default function Loans() {
-  const [loans, setLoans] = useState<Loan[]>([]);
+  const [loans, setLoans] = useState<Loan[]>(() => api.peek<Loan[]>("/loans") ?? []);
   const [loading, setLoading] = useState(true);
   const [modalOpen, setModalOpen] = useState(false);
   const [editingLoan, setEditingLoan] = useState<Loan | null>(null);
@@ -888,9 +889,9 @@ export default function Loans() {
     }));
   }, [loans, loanColors]);
 
-  if (loading) {
-    return <Spin size="large" className="flex justify-center mt-20" />;
-  }
+  // First load: title and buttons stay on screen, the data parts are grey
+  // blocks (canvas row 16). A reload after a save keeps what is shown.
+  const skeleton = loading && loans.length === 0;
 
   const summaryRail = (
     <div style={{ display: "flex", flexDirection: "column", gap: 14 }}>
@@ -1071,7 +1072,9 @@ export default function Loans() {
         </div>
       </div>
 
-      {loans.length === 0 ? (
+      {skeleton ? (
+        <RailCardsSkeleton isMobile={isMobile} cards={3} />
+      ) : loans.length === 0 ? (
         <div className="panel">
           <EmptyState emoji="scroll">No loans yet</EmptyState>
         </div>

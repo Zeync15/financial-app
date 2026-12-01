@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useState } from "react";
-import { Spin, message, Tag, Switch } from "antd";
+import { message, Tag, Switch } from "antd";
 import { useLocation, useNavigate } from "react-router-dom";
 import {
   PlusOutlined,
@@ -12,6 +12,7 @@ import { useFabAction } from "@/hooks/useFabAction";
 import CategoryIcon from "@/components/common/CategoryIcon";
 import CategoryGrid from "@/components/common/CategoryGrid";
 import EmptyState from "@/components/common/EmptyState";
+import { RailCardsSkeleton } from "@/components/common/Skeleton";
 import { DEFAULT_CATEGORY_COLOR } from "@/lib/categoryIcons";
 import { MASK, amountsHidden, useAmountsHidden } from "@/lib/privacy";
 import PrivacyToggle from "@/components/common/PrivacyToggle";
@@ -372,7 +373,7 @@ function RecurringCard({
 
 // ── Page ─────────────────────────────────────────────────────────────────────
 export default function RecurringTransactions() {
-  const [items, setItems] = useState<Recurring[]>([]);
+  const [items, setItems] = useState<Recurring[]>(() => api.peek<Recurring[]>("/recurring-transactions") ?? []);
   const [loading, setLoading] = useState(true);
   const [modalOpen, setModalOpen] = useState(false);
   const [editing, setEditing] = useState<Recurring | null>(null);
@@ -452,9 +453,9 @@ export default function RecurringTransactions() {
     return { income, expense, net: income - expense, count: active.length };
   }, [items]);
 
-  if (loading) {
-    return <Spin size="large" className="flex justify-center mt-20" />;
-  }
+  // First load: title and buttons stay on screen, the data parts are grey
+  // blocks (canvas row 16). A reload after a save keeps what is shown.
+  const skeleton = loading && items.length === 0;
 
   const summaryRail = (
     <div className="panel" style={{ padding: "18px 20px" }}>
@@ -515,7 +516,9 @@ export default function RecurringTransactions() {
         </div>
       </div>
 
-      {items.length === 0 ? (
+      {skeleton ? (
+        <RailCardsSkeleton isMobile={isMobile} cards={4} />
+      ) : items.length === 0 ? (
         <div className="panel">
           <EmptyState emoji="repeat_button">No recurring transactions yet</EmptyState>
         </div>

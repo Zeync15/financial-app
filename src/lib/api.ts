@@ -13,7 +13,6 @@ import {
   simulateReducingBalance,
   type LoanEvent,
 } from "./loanCalculations";
-import { getRatesToMYR } from "./fxService";
 import { firstOccurrenceOnOrAfter, lastOccurrenceForTerm } from "./recurrence";
 
 // ─── helpers ──────────────────────────────────────────────────────────────
@@ -297,31 +296,33 @@ async function createBudget(b: Body) {
 
 // ─── portfolios + holdings ──────────────────────────────────────────────────
 async function listPortfolios() {
+  // Holdings come embedded in the same request (one round trip, not one per portfolio).
   const ps = unwrap(
-    await supabase.from("portfolio").select("id, name, currency, createdAt:created_at").order("created_at"),
-  ) as any[];
+    await supabase
+      .from("portfolio")
+      .select(
+        `id, name, currency, createdAt:created_at,
+         holdings:holding(id, portfolioId:portfolio_id, symbol, name, type, quantity,
+           avgCostPrice:avg_cost_price, currency, color,
+           currentPrice:current_price, priceUpdatedAt:price_updated_at,
+           priceSource:price_source, quoteSymbol:quote_symbol, dayChangePct:day_change_pct)`,
+      )
+      .order("created_at"),
+  ) as Array<{
+    id: string;
+    name: string;
+    currency: string;
+    holdings: Array<{ quantity: string; avgCostPrice: string; currentPrice: string | null; currency: string }>;
+  }>;
 
-  return Promise.all(
-    ps.map(async (p) => {
-      const holdings = unwrap(
-        await supabase
-          .from("holding")
-          .select(
-            `id, portfolioId:portfolio_id, symbol, name, type, quantity,
-             avgCostPrice:avg_cost_price, currency, color,
-             currentPrice:current_price, priceUpdatedAt:price_updated_at,
-             priceSource:price_source, quoteSymbol:quote_symbol, dayChangePct:day_change_pct`,
-          )
-          .eq("portfolio_id", p.id),
-      ) as Array<{ quantity: string; avgCostPrice: string; currentPrice: string | null; currency: string }>;
-      // Value at market price when known, else fall back to cost basis.
-      const totalValue = holdings.reduce(
-        (s, h) => s + Number(h.quantity) * Number(h.currentPrice ?? h.avgCostPrice),
-        0,
-      );
-      return { id: p.id, name: p.name, currency: p.currency, holdings, totalValue };
-    }),
-  );
+  return ps.map((p) => {
+    // Value at market price when known, else fall back to cost basis.
+    const totalValue = p.holdings.reduce(
+      (s, h) => s + Number(h.quantity) * Number(h.currentPrice ?? h.avgCostPrice),
+      0,
+    );
+    return { id: p.id, name: p.name, currency: p.currency, holdings: p.holdings, totalValue };
+  });
 }
 async function createPortfolio(b: Body) {
   const user_id = await getUserId();
@@ -436,11 +437,14 @@ const LOAN_EVENT_COLS =
   "id, loanId:loan_id, effectiveDate:effective_date, type, amount, note, createdAt:created_at";
 
 async function listLoans() {
-  const ls = unwrap(await supabase.from("loan").select(LOAN_COLS).order("created_at")) as any[];
-  // RLS limits loan_event rows to the user's own loans; fetch once and group.
-  const evs = unwrap(
-    await supabase.from("loan_event").select(LOAN_EVENT_COLS).order("effective_date"),
-  ) as any[];
+  // RLS limits loan_event rows to the user's own loans; fetch once (alongside
+  // the loans, not after them) and group.
+  const [loanRes, evRes] = await Promise.all([
+    supabase.from("loan").select(LOAN_COLS).order("created_at"),
+    supabase.from("loan_event").select(LOAN_EVENT_COLS).order("effective_date"),
+  ]);
+  const ls = unwrap(loanRes) as any[];
+  const evs = unwrap(evRes) as any[];
   const evByLoan = new Map<string, LoanEvent[]>();
   for (const e of evs) {
     const arr = evByLoan.get(e.loanId) ?? [];
@@ -756,50 +760,11 @@ async function runDueRecurring() {
   return { posted };
 }
 
-// Total market value of all holdings across portfolios, converted to MYR.
-// Falls back to cost basis when a holding has no live price, and to parity
-// when an FX rate can't be resolved (rather than silently dropping value).
-async function getInvestmentsValueMyr(): Promise<number> {
-  const portfolios = await listPortfolios();
-  const holdings = portfolios.flatMap((p) => p.holdings);
-  if (holdings.length === 0) return 0;
-  const rates = await getRatesToMYR(holdings.map((h) => h.currency));
-  return holdings.reduce((s, h) => {
-    const native = Number(h.quantity) * Number(h.currentPrice ?? h.avgCostPrice);
-    const rate = rates[h.currency] ?? 1;
-    return s + native * rate;
-  }, 0);
-}
-
 // ─── dashboard ──────────────────────────────────────────────────────────────
-async function getDashboard() {
-  const accounts = unwrap(
-    await supabase.from("financial_account").select("id, type, balance, isActive:is_active").eq("is_active", true),
-  ) as Array<{ type: string; balance: string }>;
-
-  const accountAssets = accounts
-    .filter((a) => a.type !== "credit_card" && a.type !== "loan")
-    .reduce((s, a) => s + Number(a.balance), 0);
-  const accountLiabilities = accounts
-    .filter((a) => a.type === "credit_card" || a.type === "loan")
-    .reduce((s, a) => s + Math.abs(Number(a.balance)), 0);
-
-  // Live investment + loan + instalment data, so the dashboard reflects the
-  // Investments, Loans and Instalments pages without the user having to mirror
-  // them as manual accounts.
-  const [investmentsValue, loans, instalments] = await Promise.all([
-    getInvestmentsValueMyr(),
-    listLoans() as Promise<Array<{ remainingBalance: number }>>,
-    listInstalments() as Promise<Array<{ remainingBalance: number }>>,
-  ]);
-  const totalLoanBalance =
-    loans.reduce((s, l) => s + l.remainingBalance, 0) +
-    instalments.reduce((s, l) => s + l.remainingBalance, 0);
-
-  const totalAssets = accountAssets + investmentsValue;
-  const totalLiabilities = accountLiabilities + totalLoanBalance;
-  const netWorth = totalAssets - totalLiabilities;
-
+// Cash flow only: this month's income and expenses, and the trailing-12-month
+// net. Net worth is worked out on the Dashboard page from the accounts, loans,
+// instalments and portfolios it already loads, so nothing is fetched twice.
+async function getDashboardCashflow() {
   const now = new Date();
   const monthStart = ymdLocal(new Date(now.getFullYear(), now.getMonth(), 1));
   const monthEnd = ymdLocal(new Date(now.getFullYear(), now.getMonth() + 1, 0));
@@ -809,35 +774,47 @@ async function getDashboard() {
   );
   const todayStr = ymdLocal(now);
 
-  const sumByType = async (type: "income" | "expense", start: string, end: string) => {
-    const rows = unwrap(
-      await supabase
-        .from("transaction")
-        .select("amount")
-        .eq("type", type)
-        .gte("date", start)
-        .lte("date", end),
-    ) as Array<{ amount: string }>;
-    return rows.reduce((s, t) => s + Number(t.amount), 0);
-  };
-  const [monthlyIncome, monthlyExpense, ttmIncome, ttmExpense] = await Promise.all([
-    sumByType("income", monthStart, monthEnd),
-    sumByType("expense", monthStart, monthEnd),
-    sumByType("income", ttmStart, todayStr),
-    sumByType("expense", ttmStart, todayStr),
-  ]);
-
-  return {
-    netWorth,
-    totalAssets,
-    totalLiabilities,
-    monthlyIncome,
-    monthlyExpense,
-    // Actual net over the trailing 12 months (income − expenses).
-    yearlyGain: ttmIncome - ttmExpense,
-    accountCount: accounts.length,
-    loanCount: loans.length,
-  };
+  // Summed in the database: one round trip, and no 1,000-row cap.
+  const { data, error } = await supabase
+    .rpc("dashboard_cashflow", {
+      p_month_start: monthStart,
+      p_month_end: monthEnd,
+      p_ttm_start: ttmStart,
+      p_today: todayStr,
+    })
+    .single();
+  if (!error && data) {
+    const r = data as { month_income: string; month_expense: string; ttm_income: string; ttm_expense: string };
+    return {
+      monthlyIncome: Number(r.month_income),
+      monthlyExpense: Number(r.month_expense),
+      // Actual net over the trailing 12 months (income − expenses).
+      yearlyGain: Number(r.ttm_income) - Number(r.ttm_expense),
+    };
+  }
+  // Until the function is deployed (PGRST202): one query, summed here.
+  if (error && error.code !== "PGRST202") throw new Error(error.message);
+  const rows = unwrap(
+    await supabase
+      .from("transaction")
+      .select("type, amount, date")
+      .in("type", ["income", "expense"])
+      .gte("date", ttmStart)
+      .lte("date", monthEnd),
+  ) as Array<{ type: "income" | "expense"; amount: string; date: string }>;
+  let monthlyIncome = 0;
+  let monthlyExpense = 0;
+  let yearlyGain = 0;
+  for (const t of rows) {
+    const n = Number(t.amount);
+    const income = t.type === "income";
+    if (t.date >= monthStart) {
+      if (income) monthlyIncome += n;
+      else monthlyExpense += n;
+    }
+    if (t.date <= todayStr) yearlyGain += income ? n : -n;
+  }
+  return { monthlyIncome, monthlyExpense, yearlyGain };
 }
 
 // ─── retirement (EPF / PRS) ────────────────────────────────────────────────
@@ -946,7 +923,7 @@ async function route(method: "GET" | "POST" | "PUT" | "DELETE", path: string, bo
 
   switch (resource) {
     case "dashboard":
-      return getDashboard();
+      return getDashboardCashflow();
 
     case "accounts":
       if (method === "GET") return listAccounts();
@@ -1066,9 +1043,66 @@ async function routeWithAuthRetry(
   }
 }
 
+// ─── read cache ─────────────────────────────────────────────────────────────
+// The last result of every GET, kept in memory for this tab. Pages start from
+// it (`api.peek`), so a page opened again shows its data at once and refreshes
+// behind it, and a prefetch (lib/prefetch.ts) lets a page open already filled.
+// A GET that is FRESH_MS old or less, with no write since, is answered from
+// here without a round trip; two GETs of one path at once share one request.
+// Any write makes every entry stale (still shown, always refetched).
+const FRESH_MS = 15_000;
+const cache = new Map<string, { data: unknown; at: number }>();
+const inflight = new Map<string, Promise<unknown>>();
+let writes = 0;
+
+function markAllStale() {
+  writes++;
+  inflight.clear();
+  for (const entry of cache.values()) entry.at = 0;
+}
+
+function cachedGet(path: string): Promise<unknown> {
+  const hit = cache.get(path);
+  if (hit && Date.now() - hit.at < FRESH_MS) return Promise.resolve(hit.data);
+  const running = inflight.get(path);
+  if (running) return running;
+  const startedAt = writes;
+  const p = routeWithAuthRetry("GET", path)
+    .then((data) => {
+      // A write that landed meanwhile may not be in this answer: keep it, stale.
+      cache.set(path, { data, at: startedAt === writes ? Date.now() : 0 });
+      return data;
+    })
+    .finally(() => {
+      if (inflight.get(path) === p) inflight.delete(path);
+    });
+  inflight.set(path, p);
+  return p;
+}
+
+async function write(method: "POST" | "PUT" | "DELETE", path: string, body?: Body) {
+  markAllStale();
+  try {
+    return await routeWithAuthRetry(method, path, body);
+  } finally {
+    markAllStale();
+  }
+}
+
+// Another person's data must never show after a sign-out on a shared device.
+supabase.auth.onAuthStateChange((event) => {
+  if (event === "SIGNED_OUT") {
+    cache.clear();
+    inflight.clear();
+    writes++;
+  }
+});
+
 export const api = {
-  get: <T>(path: string) => routeWithAuthRetry("GET", path) as Promise<T>,
-  post: <T>(path: string, body: unknown) => routeWithAuthRetry("POST", path, body as Body) as Promise<T>,
-  put: <T>(path: string, body: unknown) => routeWithAuthRetry("PUT", path, body as Body) as Promise<T>,
-  delete: <T>(path: string) => routeWithAuthRetry("DELETE", path) as Promise<T>,
+  get: <T>(path: string) => cachedGet(path) as Promise<T>,
+  /** The last result of `get(path)` in this tab, however old, without a request. */
+  peek: <T>(path: string) => cache.get(path)?.data as T | undefined,
+  post: <T>(path: string, body: unknown) => write("POST", path, body as Body) as Promise<T>,
+  put: <T>(path: string, body: unknown) => write("PUT", path, body as Body) as Promise<T>,
+  delete: <T>(path: string) => write("DELETE", path) as Promise<T>,
 };

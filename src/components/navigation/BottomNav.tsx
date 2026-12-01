@@ -15,6 +15,7 @@ import {
   SafetyOutlined,
 } from "@ant-design/icons";
 import { signOut } from "@/lib/auth-client";
+import { prefetchPage } from "@/lib/prefetch";
 import PrivacySettings from "@/components/common/PrivacySettings";
 
 const { useToken } = theme;
@@ -75,10 +76,11 @@ export default function BottomNav() {
     }
   };
 
-  const moreItems = [
+  const moreItems: { icon: React.ReactNode; label: string; route?: string; onClick: () => void; danger?: boolean }[] = [
     {
       icon: <PieChartOutlined />,
       label: "Budgets",
+      route: "/budgets",
       onClick: () => {
         navigate("/budgets");
         setDrawerOpen(false);
@@ -87,6 +89,7 @@ export default function BottomNav() {
     {
       icon: <TagOutlined />,
       label: "Categories",
+      route: "/categories",
       onClick: () => {
         navigate("/categories");
         setDrawerOpen(false);
@@ -95,6 +98,7 @@ export default function BottomNav() {
     {
       icon: <SafetyOutlined />,
       label: "Retirement",
+      route: "/retirement",
       onClick: () => {
         navigate("/retirement");
         setDrawerOpen(false);
@@ -103,6 +107,7 @@ export default function BottomNav() {
     {
       icon: <CreditCardOutlined />,
       label: "Instalments",
+      route: "/instalments",
       onClick: () => {
         navigate("/instalments");
         setDrawerOpen(false);
@@ -111,6 +116,7 @@ export default function BottomNav() {
     {
       icon: <RetweetOutlined />,
       label: "Recurring",
+      route: "/recurring",
       onClick: () => {
         navigate("/recurring");
         setDrawerOpen(false);
@@ -143,6 +149,8 @@ export default function BottomNav() {
             <button
               key={tab.key}
               onClick={() => handleTabClick(tab)}
+              // Start loading the page as the finger lands, ~100 ms before the tap counts.
+              onPointerDown={() => tab.route && prefetchPage(tab.route)}
               className="flex flex-1 flex-col items-center justify-center gap-0.5 border-none bg-transparent cursor-pointer"
               style={{
                 color: isActive ? token.colorPrimary : token.colorTextSecondary,
@@ -183,7 +191,10 @@ export default function BottomNav() {
                     <div className="more-sep" />
                   </>
                 )}
-                <button onClick={item.onClick} className={"more-item" + (item.danger ? " more-danger" : "")}>
+                <button
+                  onClick={item.onClick}
+                  onPointerDown={() => item.route && prefetchPage(item.route)}
+                  className={"more-item" + (item.danger ? " more-danger" : "")}>
                   <span className="more-ic">{item.icon}</span>
                   <span className="more-lbl">{item.label}</span>
                   {!item.danger && <span className="more-chev">›</span>}

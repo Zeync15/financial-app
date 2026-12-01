@@ -1,4 +1,4 @@
-import { useState, useEffect, useRef } from "react";
+import { useState, useEffect, useRef, Suspense } from "react";
 import { useNavigate, useLocation, Outlet } from "react-router-dom";
 import { Layout, Menu, Modal } from "antd";
 import dayjs from "dayjs";
@@ -22,6 +22,8 @@ import {
 import PrivacySettings from "@/components/common/PrivacySettings";
 import { useSession, signOut } from "@/lib/auth-client";
 import { api } from "@/lib/api";
+import { getUserId } from "@/lib/supabase";
+import { PAGES, preloadCode, prefetchPage, whenIdle } from "@/lib/prefetch";
 import { useIsMobile } from "@/hooks/useIsMobile";
 import BottomNav from "@/components/navigation/BottomNav";
 import FloatingActionButton from "@/components/common/FloatingActionButton";
@@ -62,19 +64,41 @@ export default function DashboardLayout() {
   const catchUpDate = useRef<string | null>(null);
 
   // Catch-up: post any recurring transactions that have come due (there is no
-  // server scheduler). Runs on app open, and again when the app comes back to
-  // the foreground on a new local day, so a tab left open overnight still
-  // posts. Signals listeners to refetch. Failures are non-fatal.
+  // server scheduler). Runs once a local day per user on this device (the date
+  // is kept in localStorage, so reopening the app the same day skips it), and
+  // again when the app comes back to the foreground on a new day, so a tab
+  // left open overnight still posts. Saving a rule posts its own due items
+  // (Recurring and Instalments pages), so a rule made today needn't wait.
+  // Signals listeners to refetch. Failures are non-fatal and retried.
   useEffect(() => {
-    const catchUp = () => {
+    const catchUp = async () => {
       if (document.visibilityState !== "visible") return;
       const today = dayjs().format("YYYY-MM-DD");
       if (catchUpDate.current === today) return;
       catchUpDate.current = today;
+      // Waits for the sign-in check; nobody signed in, nothing to post.
+      let uid: string;
+      try {
+        uid = await getUserId();
+      } catch {
+        catchUpDate.current = null;
+        return;
+      }
+      const key = `recurring-run:${uid}`;
+      try {
+        if (localStorage.getItem(key) === today) return;
+      } catch {
+        // Storage blocked: run it, as before.
+      }
       api
-        .post("/recurring-transactions/run", {})
-        .then((res: any) => {
-          if (res?.posted > 0) window.dispatchEvent(new Event("transaction-added"));
+        .post<{ posted?: number }>("/recurring-transactions/run", {})
+        .then((res) => {
+          try {
+            localStorage.setItem(key, today);
+          } catch {
+            // Storage blocked: it runs again next open, as before.
+          }
+          if ((res?.posted ?? 0) > 0) window.dispatchEvent(new Event("transaction-added"));
         })
         .catch(() => {
           catchUpDate.current = null;
@@ -84,6 +108,28 @@ export default function DashboardLayout() {
     document.addEventListener("visibilitychange", catchUp);
     return () => document.removeEventListener("visibilitychange", catchUp);
   }, []);
+
+  // Once the first page has loaded, fetch in the background: every page's
+  // code, and the Dashboard's and Transactions' data, so they open filled.
+  useEffect(() => {
+    const t = setTimeout(
+      () =>
+        whenIdle(() => {
+          for (const route of Object.keys(PAGES)) preloadCode(route);
+          prefetchPage("/dashboard");
+          prefetchPage("/transactions");
+        }),
+      1500,
+    );
+    return () => clearTimeout(t);
+  }, []);
+
+  // Desktop menu: start loading a page when the pointer reaches its item.
+  const onMenuPointer = (e: React.PointerEvent) => {
+    const id = (e.target as HTMLElement).closest("[data-menu-id]")?.getAttribute("data-menu-id") ?? "";
+    const at = id.indexOf("-/");
+    if (at >= 0) prefetchPage(id.slice(at + 1));
+  };
 
   // Reset scroll to the top on every page navigation. Desktop scrolls inside
   // the Content pane (overflow-auto); mobile scrolls the document.
@@ -182,7 +228,9 @@ export default function DashboardLayout() {
             paddingBottom: "84px",
           }}
         >
-          <Outlet />
+          <Suspense fallback={null}>
+            <Outlet />
+          </Suspense>
         </div>
         {!isFormPage && (
           <FloatingActionButton
@@ -243,7 +291,11 @@ export default function DashboardLayout() {
             )}
           </div>
 
-          <div style={{ flex: 1, overflowY: "auto", overflowX: "hidden" }}>
+          <div
+            style={{ flex: 1, overflowY: "auto", overflowX: "hidden" }}
+            onPointerOver={onMenuPointer}
+            onPointerDown={onMenuPointer}
+          >
             <Menu
               theme="dark"
               mode="inline"
@@ -276,7 +328,9 @@ export default function DashboardLayout() {
         className="flex flex-col h-screen"
       >
         <Content ref={contentRef} className="flex-1 overflow-auto p-6">
-          <Outlet />
+          <Suspense fallback={null}>
+            <Outlet />
+          </Suspense>
         </Content>
       </Layout>
 

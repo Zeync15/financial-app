@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useState } from "react";
-import { Button, message, Spin } from "antd";
+import { Button, message } from "antd";
 import {
   Modal,
   FormBody,
@@ -35,6 +35,7 @@ import {
 import { CSS } from "@dnd-kit/utilities";
 import { api } from "@/lib/api";
 import EmptyState from "@/components/common/EmptyState";
+import { Busy, Sk, SkListPanel } from "@/components/common/Skeleton";
 import { useIsMobile } from "@/hooks/useIsMobile";
 import { useFabAction } from "@/hooks/useFabAction";
 import { DEFAULT_CATEGORY_COLOR } from "@/lib/categoryIcons";
@@ -190,7 +191,7 @@ function SortableTile({
 }
 
 export default function Categories() {
-  const [categories, setCategories] = useState<Category[]>([]);
+  const [categories, setCategories] = useState<Category[]>(() => api.peek<Category[]>("/categories") ?? []);
   const [loading, setLoading] = useState(true);
   const [activeTab, setActiveTab] = useState<"expense" | "income">("expense");
   const [modalOpen, setModalOpen] = useState(false);
@@ -316,9 +317,9 @@ export default function Categories() {
     }
   };
 
-  if (loading) {
-    return <Spin size="large" className="flex justify-center mt-20" />;
-  }
+  // First load: title and buttons stay on screen, the data parts are grey
+  // blocks (canvas row 16). A reload after a save keeps what is shown.
+  const skeleton = loading && categories.length === 0;
 
   return (
     <div>
@@ -353,7 +354,22 @@ export default function Categories() {
         </div>
       </div>
 
-      {filtered.length === 0 ? (
+      {skeleton ? (
+        isMobile ? (
+          <Busy>
+            <SkListPanel rows={8} />
+          </Busy>
+        ) : (
+          <Busy style={{ display: "grid", gridTemplateColumns: "repeat(3, 1fr)", gap: 12 }}>
+            {Array.from({ length: 9 }, (_, i) => (
+              <div key={i} className="panel" style={{ padding: "14px 16px", display: "flex", alignItems: "center", gap: 12 }}>
+                <Sk w={36} h={36} round />
+                <Sk w={["48%", "36%", "56%"][i % 3]} h={13} />
+              </div>
+            ))}
+          </Busy>
+        )
+      ) : filtered.length === 0 ? (
         <EmptyState emoji="label">{`No ${activeTab} categories yet`}</EmptyState>
       ) : (
         <DndContext
