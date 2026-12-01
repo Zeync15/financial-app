@@ -2076,3 +2076,47 @@ body {
     min-height: min(360px, 40dvh);
   }
 }
+
+/* ---------------- Loading skeletons (components/common/Skeleton.tsx) ---------------- */
+/* Grey blocks at the size of what replaces them, with a soft light sweeping
+   across. The real content fades in over them. Design: canvas row 16. */
+.sk {
+  display: block;
+  flex-shrink: 0;
+  border-radius: 6px;
+  background: linear-gradient(
+    90deg,
+    rgba(255, 255, 255, 0.06) 0%,
+    rgba(255, 255, 255, 0.06) 40%,
+    rgba(255, 255, 255, 0.14) 50%,
+    rgba(255, 255, 255, 0.06) 60%,
+    rgba(255, 255, 255, 0.06) 100%
+  );
+  background-size: 300% 100%;
+  animation: sk-sweep 1.6s ease-in-out infinite;
+}
+.sk.c {
+  border-radius: 50%;
+}
+@keyframes sk-sweep {
+  from {
+    background-position: 100% 0;
+  }
+  to {
+    background-position: 0 0;
+  }
+}
+.fade-in {
+  animation: fade-in 0.15s ease-out;
+}
+@keyframes fade-in {
+  from {
+    opacity: 0;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .sk,
+  .fade-in {
+    animation: none;
+  }
+}

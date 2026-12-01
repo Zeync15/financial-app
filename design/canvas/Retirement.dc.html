@@ -1,0 +1,401 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Retirement</title>
+<script src="./support.js"></script>
+<link rel="stylesheet" href="/_blob/891fbe9142f7298e7fe04f5467c0b7f3">
+<link rel="stylesheet" href="/_blob/5942119103d6ffeff8f8a6c0d63f8db0">
+</head>
+<body>
+<x-dc>
+<helmet>
+<style>
+body{margin:0}
+a{color:#1ec98a}a:hover{color:#5fe0b0}
+.fm-full .fm-body.fm-body-bar{padding-bottom:0}
+.fm-full .fm-foot.fm-foot-bar{margin-top:0;padding:12px 16px;border-top:0;background:var(--bg)}
+</style>
+</helmet>
+<div class="fa-root" style="width: {{rootW}}; height: {{rootH}}; position: relative; overflow: hidden; display: flex; flex-direction: {{rootDir}}">
+  <div style="position: relative; flex: 0 0 auto; display: flex">
+    <dc-import name="Nav" size="{{size}}" active="retirement" retirement="{{true}}" hint-size="{{navHint}}"></dc-import>
+  </div>
+  <main style="flex: 1; min-width: 0; min-height: 0; overflow: auto; padding: {{pad}}">
+    <div class="titlebar" style="{{tbStyle}}">
+      <h1 class="h1" style="font-size: {{h1Size}}">Retirement</h1>
+      <div style="display: flex; align-items: center; gap: 10px">
+        <sc-if value="{{eyeOn}}" hint-placeholder-val="{{true}}"><button aria-label="Hide amounts" title="Hide amounts" style="width: 44px; height: 44px; padding: 0; border-radius: 12px; border: 1px solid var(--line); background: transparent; color: var(--t2); display: grid; place-items: center; cursor: pointer"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z"></path><circle cx="12" cy="12" r="3"></circle></svg></button></sc-if>
+        <sc-if value="{{isDesktop}}" hint-placeholder-val="{{true}}">
+          <button class="btn-primary-emerald"><span class="ic i-plus"></span>Add Account</button>
+        </sc-if>
+        </div>
+    </div>
+
+    <div style="display: grid; grid-template-columns: {{gridCols}}; gap: {{gridGap}}; align-items: start">
+      <div style="display: flex; flex-direction: column; gap: 14px">
+        <div class="panel" style="padding: 18px 20px">
+          <div class="stat-label">Total retirement savings</div>
+          <div class="num" style="font-size: {{bigSize}}; font-weight: 700; letter-spacing: -0.01em; margin: 3px 0 13px; line-height: 1.25">{{total}}</div>
+          <div style="display: flex; align-items: center; gap: 10px; flex-wrap: wrap">
+            <span class="pill up"><span class="ic i-rise"></span>6.30%</span>
+            <span style="color: var(--t3); font-size: 12.5px">EPF dividend for 2024, <b class="num" style="color: var(--pos); font-weight: 600">+ RM 9,870.12</b></span>
+          </div>
+        </div>
+
+        <sc-if value="{{isDesktop}}" hint-placeholder-val="{{true}}">
+          <div class="panel" style="padding: 18px 20px">
+            <div style="display: flex; justify-content: space-between; align-items: baseline; margin-bottom: 14px">
+              <span style="font-size: 13.5px; font-weight: 600; color: var(--t2)">Going in each month</span>
+              <span class="num" style="font-size: 14.5px; font-weight: 600">{{monthlyTotal}}</span>
+            </div>
+            <sc-for list="{{inRows}}" as="r" hint-placeholder-count="3">
+              <div class="{{r.cls}}"><span class="k"><span class="{{r.icon}}" style="color: var(--t2)"></span>{{r.label}}<sc-if value="{{r.paused}}" hint-placeholder-val="{{false}}"><span class="tag orange">Paused</span></sc-if></span><span class="v" style="color: {{r.color}}">{{r.amount}}</span></div>
+            </sc-for>
+          </div>
+
+          <div class="panel" style="padding: 18px 20px">
+            <div class="srow"><span class="k"><span class="ic i-percentage" style="color: var(--t2)"></span>EPF dividend, 5-year average</span><span class="v">5.69%</span></div>
+            <div class="srow"><span class="k"><span class="ic i-calendar" style="color: var(--t2)"></span>Years to 55</span><span class="v">18 yrs 5 mo</span></div>
+            <div class="srow last"><span class="k"><span class="ic i-unordered-list" style="color: var(--t2)"></span>Accounts</span><span class="v">2</span></div>
+          </div>
+        </sc-if>
+      </div>
+
+      <div>
+        <sc-for list="{{accounts}}" as="a" hint-placeholder-count="2">
+          <div class="panel" style="padding: {{cardPad}}; margin-bottom: 14px">
+            <div style="display: flex; align-items: center; gap: 12px">
+              <span style="width: {{iconBox}}; height: {{iconBox}}; flex: 0 0 auto; display: grid; place-items: center"><img src="/_blob/ea3621b3cfeea30bd4a287488bb81bda" alt="" width="{{emojiPx}}" height="{{emojiPx}}" style="display: block"></span>
+              <div style="flex: 1; min-width: 0">
+                <div style="font-size: {{nameSize}}; font-weight: 600">{{a.name}}</div>
+                <div style="font-size: {{subSize}}; color: var(--t3)">{{a.sub}}</div>
+              </div>
+              <sc-if value="{{isDesktop}}" hint-placeholder-val="{{true}}">
+                <div style="display: flex; align-items: center; gap: 8px">
+                  <button class="btn-ghost" onClick="{{a.toggleProj}}"><span class="ic i-rise"></span>{{a.projLabel}}</button>
+                  <button class="btn-ghost" onClick="{{a.toggleDiv}}"><span class="ic i-percentage"></span>{{a.divLabel}}</button>
+                  <button class="icon-btn sm" aria-label="Edit retirement details" onClick="{{openEdit}}"><span class="ic i-edit"></span></button>
+                </div>
+              </sc-if>
+            </div>
+
+            <div style="display: grid; grid-template-columns: {{statCols}}; gap: 16px; margin: 18px 0 0">
+              <div><div class="stat-label">Balance</div><div class="stat-val">{{a.balance}}</div><div style="font-size: 11.5px; color: var(--t3); margin-top: 2px">{{a.updated}}</div></div>
+              <div>
+                <div class="stat-label">Each month</div>
+                <div class="stat-val" style="display: flex; align-items: center; gap: 8px; flex-wrap: wrap">{{a.monthly}}<sc-if value="{{a.paused}}" hint-placeholder-val="{{false}}"><span class="tag orange">Paused</span></sc-if></div>
+              </div>
+              <div><div class="stat-label">At 55</div><div class="stat-val" style="color: var(--pos)">{{a.at55}}</div><div class="num" style="font-size: 11.5px; color: var(--t3); margin-top: 2px">{{a.range55}}</div></div>
+              <div><div class="stat-label">At 60</div><div class="stat-val" style="color: var(--pos)">{{a.at60}}</div><div class="num" style="font-size: 11.5px; color: var(--t3); margin-top: 2px">{{a.range60}}</div></div>
+            </div>
+
+            <sc-if value="{{a.isEpf}}" hint-placeholder-val="{{true}}">
+              <div style="margin-top: 18px">
+                <div style="display: flex; justify-content: space-between; gap: 10px; font-size: 12.5px; margin-bottom: 8px">
+                  <span style="color: var(--t2); font-weight: 600">Three accounts</span>
+                  <span style="color: var(--t3)">Adds up to the balance</span>
+                </div>
+                <div role="img" aria-label="Balance split: Persaraan 76.6%, Sejahtera 18.0%, Fleksibel 5.4%" style="display: flex; height: 10px; border-radius: 5px; overflow: hidden; gap: 2px">
+                  <sc-for list="{{split}}" as="p" hint-placeholder-count="3">
+                    <span style="width: {{p.pct}}; background: {{p.color}}"></span>
+                  </sc-for>
+                </div>
+                <div style="display: grid; grid-template-columns: {{splitCols}}; gap: {{splitGap}}; margin-top: 12px">
+                  <sc-for list="{{split}}" as="p" hint-placeholder-count="3">
+                    <div style="display: flex; gap: 8px; min-width: 0">
+                      <span style="width: 8px; height: 8px; border-radius: 2px; flex-shrink: 0; margin-top: 5px; background: {{p.color}}"></span>
+                      <div style="min-width: 0; flex: 1">
+                        <div style="display: flex; justify-content: space-between; gap: 8px; font-size: 12.5px"><span style="color: var(--t2)">{{p.name}} <span style="color: var(--t4)">· {{p.pct}}</span></span><span class="num" style="font-weight: 600; color: var(--t1)">{{p.amount}}</span></div>
+                        <div style="font-size: 11.5px; color: var(--t3)">{{p.note}}</div>
+                      </div>
+                    </div>
+                  </sc-for>
+                </div>
+              </div>
+            </sc-if>
+
+            <sc-if value="{{isPhone}}" hint-placeholder-val="{{false}}">
+              <div style="display: flex; gap: 8px; margin-top: 16px">
+                <button class="btn-ghost" style="flex: 1; height: 40px" onClick="{{a.toggleProj}}"><span class="ic i-rise"></span>{{a.projLabel}}</button>
+                <button class="btn-ghost" style="flex: 1; height: 40px" onClick="{{a.toggleDiv}}"><span class="ic i-percentage"></span>{{a.divLabel}}</button>
+                <button class="icon-btn" aria-label="Edit retirement details" onClick="{{openEdit}}"><span class="ic i-edit"></span></button>
+              </div>
+            </sc-if>
+
+            <sc-if value="{{a.projOpen}}" hint-placeholder-val="{{false}}">
+              <div style="margin-top: 18px; border: 1px solid var(--line); border-radius: 10px; overflow: hidden">
+                <div style="display: flex; justify-content: space-between; align-items: center; gap: 10px; flex-wrap: wrap; padding: 10px 14px; font-size: 12.5px; font-weight: 600; color: var(--t2); background: rgba(255,255,255,0.02); border-bottom: 1px solid var(--line)">
+                  <span>Projection to 60</span>
+                  <span style="display: flex; align-items: center; gap: 12px; font-weight: 400; color: var(--t3); font-size: 11.5px">
+                    <span style="display: flex; align-items: center; gap: 6px"><span style="width: 14px; height: 3px; border-radius: 2px; background: #1ec98a"></span>Average {{a.rateAvg}}</span>
+                    <span style="display: flex; align-items: center; gap: 6px"><span style="width: 14px; height: 10px; border-radius: 3px; background: rgba(30,201,138,0.22)"></span>{{a.rateLow}} to {{a.rateHigh}}</span>
+                  </span>
+                </div>
+                <div style="padding: 14px 14px 6px">
+                  <svg viewBox="0 0 600 200" width="100%" role="img" aria-label="{{a.chartLabel}}" style="display: block">
+                    <line x1="0" y1="170" x2="600" y2="170" stroke="rgba(255,255,255,0.10)" stroke-width="1"></line>
+                    <path d="{{a.band}}" fill="rgba(30,201,138,0.18)"></path>
+                    <path d="{{a.line}}" fill="none" stroke="#1ec98a" stroke-width="2.5" stroke-linejoin="round"></path>
+                    <line x1="{{a.x55}}" y1="14" x2="{{a.x55}}" y2="170" stroke="rgba(255,255,255,0.28)" stroke-width="1" stroke-dasharray="4 4"></line>
+                    <circle cx="{{a.x55}}" cy="{{a.y55}}" r="5" fill="#1ec98a" stroke="#161c23" stroke-width="2"></circle>
+                    <circle cx="594" cy="{{a.y60}}" r="5" fill="#1ec98a" stroke="#161c23" stroke-width="2"></circle>
+                    <text x="0" y="192" fill="rgba(255,255,255,0.42)" font-size="13" font-family="Inter, system-ui, sans-serif">36</text>
+                    <text x="{{a.x55}}" y="192" fill="rgba(255,255,255,0.6)" font-size="13" font-family="Inter, system-ui, sans-serif" text-anchor="middle">55</text>
+                    <text x="600" y="192" fill="rgba(255,255,255,0.6)" font-size="13" font-family="Inter, system-ui, sans-serif" text-anchor="end">60</text>
+                  </svg>
+                </div>
+                <div style="padding: 0 14px 12px; font-size: 11.5px; color: var(--t3); line-height: 1.5">{{a.assume}}</div>
+              </div>
+            </sc-if>
+
+            <sc-if value="{{a.divOpen}}" hint-placeholder-val="{{false}}">
+              <div style="margin-top: 18px; border: 1px solid var(--line); border-radius: 10px; overflow: hidden">
+                <div style="display: flex; align-items: center; justify-content: space-between; padding: 6px 8px 6px 14px; font-size: 12.5px; font-weight: 600; color: var(--t2); background: rgba(255,255,255,0.02); border-bottom: 1px solid var(--line)">{{a.divTitle}}<button class="btn-ghost" style="height: 28px"><span class="ic i-plus"></span>Add year</button></div>
+                <table class="lg-table">
+                  <thead><tr><th>Year</th><th class="r">Rate</th><th class="r">Credited</th></tr></thead>
+                  <tbody>
+                    <sc-for list="{{a.divs}}" as="d" hint-placeholder-count="5">
+                      <tr><td>{{d.year}}</td><td class="r" style="color: {{d.rateColor}}">{{d.rate}}</td><td class="r" style="color: {{d.amtColor}}">{{d.amount}}</td></tr>
+                    </sc-for>
+                  </tbody>
+                </table>
+                <div style="padding: 9px 14px; font-size: 11.5px; color: var(--t3); border-top: 1px solid var(--line-soft)">{{a.divFoot}}</div>
+              </div>
+            </sc-if>
+          </div>
+        </sc-for>
+
+        <sc-if value="{{isPhone}}" hint-placeholder-val="{{false}}">
+          <div class="panel" style="padding: 16px; margin-bottom: 14px">
+            <div style="display: flex; justify-content: space-between; align-items: baseline; margin-bottom: 14px">
+              <span style="font-size: 13.5px; font-weight: 600; color: var(--t2)">Going in each month</span>
+              <span class="num" style="font-size: 14.5px; font-weight: 600">{{monthlyTotal}}</span>
+            </div>
+            <sc-for list="{{inRows}}" as="r" hint-placeholder-count="3">
+              <div class="{{r.cls}}"><span class="k"><span class="{{r.icon}}" style="color: var(--t2)"></span>{{r.label}}<sc-if value="{{r.paused}}" hint-placeholder-val="{{false}}"><span class="tag orange">Paused</span></sc-if></span><span class="v" style="color: {{r.color}}">{{r.amount}}</span></div>
+            </sc-for>
+          </div>
+          <div class="panel" style="padding: 16px">
+            <div class="srow"><span class="k"><span class="ic i-percentage" style="color: var(--t2)"></span>EPF dividend, 5-year average</span><span class="v">5.69%</span></div>
+            <div class="srow last"><span class="k"><span class="ic i-calendar" style="color: var(--t2)"></span>Years to 55</span><span class="v">18 yrs 5 mo</span></div>
+          </div>
+        </sc-if>
+      </div>
+    </div>
+  </main>
+
+  <sc-if value="{{showFab}}" hint-placeholder-val="{{false}}">
+    <button class="fab" aria-label="Add account" style="bottom: 106px"><span class="ic i-plus"></span></button>
+  </sc-if>
+
+  <sc-if value="{{formOpen}}" hint-placeholder-val="{{false}}">
+    <sc-if value="{{isDesktop}}" hint-placeholder-val="{{true}}"><div class="scrim" onClick="{{close}}"></div></sc-if>
+    <div class="{{boxClass}}" role="dialog" aria-label="Retirement details" style="bottom: {{boxBottom}}; top: {{boxTop}}; display: flex; flex-direction: column; overflow: hidden; max-height: {{boxMaxH}}">
+      <sc-if value="{{isDesktop}}" hint-placeholder-val="{{true}}">
+        <button class="fm-x" aria-label="Close" onClick="{{close}}">×</button>
+        <div class="fm-head" style="padding-top: 20px"><span class="fm-head-ic"><span class="ic i-edit"></span></span>Retirement details · EPF (KWSP)</div>
+      </sc-if>
+      <sc-if value="{{isPhone}}" hint-placeholder-val="{{false}}">
+        <div class="fm-full-head"><span class="fm-head-ic"><span class="ic i-edit"></span></span>EPF (KWSP)</div>
+      </sc-if>
+      <div class="{{bodyCls}}" style="flex: 0 1 auto; min-height: 0; overflow-y: auto">
+        <div style="display: flex; flex-direction: column; gap: 16px">
+          <div>
+            <div style="font-size: 13.5px; font-weight: 600; color: var(--t1)">Balance from the KWSP app</div>
+            <div class="field-hint" style="margin-top: 2px">Type the three accounts. Their total becomes this account’s balance, on the Dashboard too.</div>
+          </div>
+          <div class="fm-row">
+            <div class="field"><div class="field-lbl">Persaraan</div><div class="fld cur"><span class="cur-tag">RM</span>142,816.20</div></div>
+            <div class="field"><div class="field-lbl">Sejahtera</div><div class="fld cur"><span class="cur-tag">RM</span>33,604.15</div></div>
+          </div>
+          <div class="fm-row">
+            <div class="field"><div class="field-lbl">Fleksibel</div><div class="fld cur"><span class="cur-tag">RM</span>10,000.00</div></div>
+            <div class="field"><div class="field-lbl">As Of <em class="req">*</em></div><div class="fld" style="justify-content: space-between">01/11/2026<span class="ic i-calendar" style="color: var(--t2)"></span></div></div>
+          </div>
+          <div style="display: flex; justify-content: space-between; align-items: baseline; padding: 10px 14px; border-radius: 10px; background: rgba(255,255,255,0.03); border: 1px solid var(--line-soft)">
+            <span style="font-size: 13px; color: var(--t2)">New balance</span>
+            <span class="num" style="font-size: 15px; font-weight: 700; color: var(--t1)">RM 186,420.35</span>
+          </div>
+        </div>
+
+        <button role="switch" aria-checked="{{working}}" onClick="{{toggleWork}}" style="display: flex; align-items: center; gap: 12px; width: 100%; min-height: 56px; padding: 10px 14px; border: 1px solid var(--line); border-radius: 10px; background: rgba(255,255,255,0.03); color: inherit; text-align: left; cursor: pointer">
+          <span style="flex: 1; min-width: 0">
+            <span style="display: block; font-size: 14px; font-weight: 600; color: var(--t1)">Contributing now</span>
+            <span style="display: block; font-size: 12px; color: var(--t3); margin-top: 2px">{{workHint}}</span>
+          </span>
+          <span class="{{switchCls}}"></span>
+        </button>
+
+        <sc-if value="{{working}}" hint-placeholder-val="{{true}}">
+          <div class="field"><div class="field-lbl">Monthly Salary <em class="req">*</em></div><div class="fld cur"><span class="cur-tag">RM</span>8,500.00</div></div>
+          <div class="fm-row">
+            <div class="field"><div class="field-lbl">Your Share <em class="req">*</em></div><div class="fld" style="justify-content: space-between">11<span style="color: var(--t3)">%</span></div><div class="field-hint">RM 935.00 a month</div></div>
+            <div class="field"><div class="field-lbl">Employer <em class="req">*</em></div><div class="fld" style="justify-content: space-between">12<span style="color: var(--t3)">%</span></div><div class="field-hint">13% up to RM 5,000 salary, 12% above</div></div>
+          </div>
+        </sc-if>
+
+        <div class="field">
+          <div class="field-lbl">Dividend for the Projection</div>
+          <div class="seg full"><button class="{{avgCls}}" onClick="{{pickAvg}}">Your average</button><button class="{{ownCls}}" onClick="{{pickOwn}}">Your own rate</button></div>
+          <sc-if value="{{rateAvg}}" hint-placeholder-val="{{true}}">
+            <div class="field-hint" style="margin-top: 6px">5.69% a year, the average of the 5 years in Dividends. The band shows your worst year (5.20%) to your best (6.30%). Updates by itself when you add a year.</div>
+          </sc-if>
+          <sc-if value="{{rateOwn}}" hint-placeholder-val="{{false}}">
+            <div class="fld focus" style="justify-content: space-between; margin-top: 8px">5.00<span style="color: var(--t3)">% a year</span></div>
+            <div class="field-hint">Used instead of your average. The band still shows your worst and best years.</div>
+          </sc-if>
+        </div>
+
+        <div class="fm-row" style="border-top: 1px solid var(--line-soft); padding-top: 16px">
+          <div class="field">
+            <div class="field-lbl">Scheme <em class="req">*</em></div>
+            <div class="seg full"><button class="on">EPF</button><button>PRS</button><button>Other</button></div>
+          </div>
+          <div class="field"><div class="field-lbl">Date of Birth <em class="req">*</em></div><div class="fld" style="justify-content: space-between">12/04/1990<span class="ic i-calendar" style="color: var(--t2)"></span></div></div>
+        </div>
+      </div>
+      <div class="{{footCls}}">
+        <div class="fm-foot-right"><button class="btn-pill ghost" onClick="{{close}}">Cancel</button><button class="btn-pill primary">Save Changes</button></div>
+      </div>
+    </div>
+  </sc-if>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"size":{"editor":"enum","options":["desktop","phone"],"default":"desktop"},"form":{"editor":"enum","options":["none","edit"],"default":"none"},"open":{"editor":"enum","options":["none","projection","dividends"],"default":"projection"},"working":{"editor":"boolean","default":true},"$preview":{"width":1440,"height":900}}'>
+class Component extends DCLogic {
+  renderVals() {
+    const s = this.state || {};
+    const phone = (this.props.size ?? 'desktop') === 'phone';
+    const form = s.form ?? this.props.form ?? 'none';
+    // working: the EPF account's "Contributing now" switch (proposed 25 Nov 2026). Off: nothing goes in, the balance grows from dividends only.
+    const working = s.working ?? !(this.props.working === false || this.props.working === 'false');
+    const rateMode = s.rateMode ?? 'avg';
+    // Which section of the EPF card is open (the PRS card starts closed).
+    const open0 = this.props.open ?? (phone ? 'none' : 'projection');
+    const openMap = s.openMap ?? { 0: open0, 1: 'none' };
+    const n2 = (n) => Math.abs(n).toLocaleString('en-MY', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+    const rm = (n) => 'RM ' + n2(n);
+    const short = (n) => n >= 1e6 ? 'RM ' + (n / 1e6).toFixed(2) + 'm' : 'RM ' + Math.round(n / 1000) + 'k';
+
+    // Born 12 Apr 1990; today 25 Nov 2026, so 36 years 7 months. 55 is 221 months away, 60 is 281.
+    const to55 = 221, to60 = 281;
+    const grow = (b0, c, ratePct, months) => {
+      const r = ratePct / 100 / 12;
+      const out = [b0];
+      let b = b0;
+      for (let i = 0; i < months; i++) { b = b * (1 + r) + c; out.push(b); }
+      return out;
+    };
+
+    const raw = [
+      { name: 'EPF (KWSP)', isEpf: true, balance: 186420.35, pay: 1955, canPause: true, updated: 'Updated 1 Nov 2026',
+        divTitle: 'Dividends declared',
+        divs: [['2025', null, null], ['2024', 6.30, 9870.12], ['2023', 5.50, 7512.40], ['2022', 5.35, 6488.90], ['2021', 6.10, 6402.33], ['2020', 5.20, 4815.77]] },
+      { name: 'PRS · Principal Islamic', isEpf: false, balance: 12850, pay: 250, canPause: false, updated: 'Updated 31 Oct 2026',
+        divTitle: 'Yearly returns',
+        divs: [['2025', 4.12, 461.30], ['2024', 5.05, 466.10], ['2023', 3.40, 238.75]] }
+    ];
+    const accounts = raw.map((a, i) => {
+      const rates = a.divs.filter((d) => d[1] !== null).map((d) => d[1]);
+      const avg = rates.reduce((x, y) => x + y, 0) / rates.length;
+      const low = Math.min.apply(null, rates), high = Math.max.apply(null, rates);
+      const own = a.isEpf && rateMode === 'own';
+      const mid = own ? 5.0 : avg;
+      const paused = a.canPause && !working;
+      const monthly = paused ? 0 : a.pay;
+      const pM = grow(a.balance, monthly, mid, to60), pL = grow(a.balance, monthly, low, to60), pH = grow(a.balance, monthly, high, to60);
+
+      const max = Math.max(pH[to60], pM[to60]);
+      const X = (k) => (k / to60) * 594;
+      const Y = (v) => 170 - (v / max) * 150;
+      const steps = [];
+      for (let k = 0; k <= to60; k += 6) steps.push(k);
+      if (steps[steps.length - 1] !== to60) steps.push(to60);
+      const pts = (p) => steps.map((k) => X(k).toFixed(1) + ' ' + Y(p[k]).toFixed(1));
+      const line = 'M' + pts(pM).join(' L');
+      const band = 'M' + pts(pH).join(' L') + ' L' + pts(pL).reverse().join(' L') + ' Z';
+
+      const o = openMap[i] ?? 'none';
+      const set = (v) => this.setState({ openMap: Object.assign({}, openMap, { [i]: o === v ? 'none' : v }) });
+      const rateWord = own ? 'your own rate, ' + mid.toFixed(2) + '%' : 'your average ' + (a.isEpf ? 'dividend' : 'return') + ', ' + mid.toFixed(2) + '%';
+      const assume = 'Uses ' + rateWord + '. The band runs from your worst year (' + low.toFixed(2) + '%) to your best (' + high.toFixed(2) + '%). ' +
+        (paused ? 'Nothing is going in while you are not contributing, so it grows from dividends only. Turn Contributing now back on when you start work again.'
+                : 'Assumes ' + rm(monthly) + ' goes in every month, with no pay rises.') +
+        (a.isEpf ? ' Dividends are declared each year and are not guaranteed.' : ' Fund returns go up and down.');
+      return {
+        name: a.name, isEpf: a.isEpf, divTitle: a.divTitle, paused, updated: a.updated,
+        sub: a.isEpf ? (paused ? 'EPF · age 36 · not contributing now' : 'EPF · age 36 · 11% + 12% of RM 8,500.00') : 'PRS · age 36 · RM 250.00 a month',
+        balance: rm(a.balance), monthly: rm(monthly),
+        at55: rm(pM[to55]), at60: rm(pM[to60]),
+        range55: short(pL[to55]) + ' to ' + short(pH[to55]), range60: short(pL[to60]) + ' to ' + short(pH[to60]),
+        line, band, x55: X(to55).toFixed(1), y55: Y(pM[to55]).toFixed(1), y60: Y(pM[to60]).toFixed(1),
+        rateAvg: mid.toFixed(2) + '%', rateLow: low.toFixed(2) + '%', rateHigh: high.toFixed(2) + '%',
+        assume,
+        chartLabel: a.name + ' projected from ' + rm(a.balance) + ' now to ' + rm(pM[to55]) + ' at 55 and ' + rm(pM[to60]) + ' at 60',
+        projOpen: o === 'projection', divOpen: o === 'dividends',
+        projLabel: o === 'projection' ? 'Hide' : 'Projection',
+        divLabel: o === 'dividends' ? 'Hide' : (a.isEpf ? 'Dividends' : 'Returns'),
+        toggleProj: () => set('projection'), toggleDiv: () => set('dividends'),
+        divFoot: 'Average ' + avg.toFixed(2) + '% over ' + rates.length + ' years, used for the projection.',
+        divs: a.divs.map(([year, r, amt]) => ({
+          year, rate: r === null ? 'Not entered' : r.toFixed(2) + '%', amount: amt === null ? '—' : '+ ' + rm(amt),
+          rateColor: r === null ? 'var(--t3)' : 'var(--t1)', amtColor: amt === null ? 'var(--t3)' : 'var(--pos)'
+        }))
+      };
+    });
+
+    const splitRaw = [
+      ['Persaraan', 142816.20, '#1ec98a', 'Locked until 55'],
+      ['Sejahtera', 33604.15, '#4096ff', 'Housing, education, health'],
+      ['Fleksibel', 10000, '#ffa940', 'Withdraw any time']
+    ];
+    const split = splitRaw.map(([name, amt, color, note]) => ({ name, color, note, amount: rm(amt), pct: ((amt / 186420.35) * 100).toFixed(1) + '%' }));
+
+    const inRows = [
+      { label: working ? 'You, 11% of salary' : 'You', icon: 'ic i-user', amount: rm(working ? 935 : 0), paused: !working },
+      { label: working ? 'Employer, 12%' : 'Employer', icon: 'ic i-bank', amount: rm(working ? 1020 : 0), paused: !working },
+      { label: 'PRS, your own top-up', icon: 'ic i-wallet', amount: rm(250), paused: false }
+    ].map((r, k, arr) => Object.assign(r, { cls: k === arr.length - 1 ? 'srow last' : 'srow', color: r.paused ? 'var(--t3)' : 'var(--t1)' }));
+
+    const navH = 90;
+    return {
+      // eyeOn: the hide-amounts eye (approved 30 Nov 2026, row 14), drawn shown. Off on Before boards or with privacy="off".
+      eyeOn: this.props.privacy !== 'off',
+      size: phone ? 'phone' : 'desktop', isPhone: phone, isDesktop: !phone,
+      navHint: phone ? '402px,90px' : '200px,900px',
+      rootW: phone ? '402px' : '1440px', rootH: phone ? '874px' : '900px',
+      rootDir: phone ? 'column-reverse' : 'row',
+      pad: phone ? '12px 12px 84px' : '24px',
+      h1Size: phone ? '22px' : '26px',
+      // tbStyle: the title row's height (built 1 Dec 2026, PR 37). Phone: exactly the title's height, so the 44px eye and the 40px search or refresh overhang it; 20px under the title on every page. Desktop: at least the eye's height, so a page without it lines up; 22.5px under the title.
+      tbStyle: phone ? 'height: 33px' : 'min-height: 44px',
+      gridCols: phone ? 'minmax(0, 1fr)' : '320px minmax(0, 1fr)', gridGap: phone ? '14px' : '16px',
+      bigSize: phone ? '27px' : '30px',
+      cardPad: phone ? '16px' : '20px', iconBox: phone ? '36px' : '40px', emojiPx: phone ? '30' : '34',
+      nameSize: phone ? '14.5px' : '16px', subSize: phone ? '11.5px' : '12.5px',
+      statCols: phone ? 'repeat(2, minmax(0, 1fr))' : 'repeat(4, minmax(0, 1fr))',
+      splitCols: phone ? 'minmax(0, 1fr)' : 'repeat(3, minmax(0, 1fr))', splitGap: phone ? '10px' : '18px',
+      total: rm(186420.35 + 12850), monthlyTotal: rm((working ? 1955 : 0) + 250),
+      accounts, split, inRows,
+      working, switchCls: working ? 'switch' : 'switch off',
+      workHint: working ? 'Your salary and your employer’s share go in every month.' : 'Nothing goes in. The balance still earns dividends.',
+      toggleWork: () => this.setState({ working: !working }),
+      rateAvg: rateMode === 'avg', rateOwn: rateMode === 'own',
+      avgCls: rateMode === 'avg' ? 'on' : '', ownCls: rateMode === 'own' ? 'on' : '',
+      pickAvg: () => this.setState({ rateMode: 'avg' }), pickOwn: () => this.setState({ rateMode: 'own' }),
+      showFab: phone && form === 'none',
+      openEdit: () => this.setState({ form: 'edit' }),
+      close: () => this.setState({ form: 'none' }),
+      formOpen: form === 'edit',
+      boxClass: phone ? 'fm-full' : 'fm-modal',
+      boxTop: phone ? '0px' : '40px', boxBottom: phone ? navH + 'px' : 'auto',
+      boxMaxH: phone ? 'none' : 'calc(100% - 80px)',
+      bodyCls: 'fm-body' + (phone ? ' fm-body-bar' : ''),
+      footCls: 'fm-foot' + (phone ? ' fm-foot-bar' : '')
+    };
+  }
+}
+</script>
+</body>
+</html>

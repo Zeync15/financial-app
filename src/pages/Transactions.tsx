@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from "react";
-import { Button, DatePicker, Input, Spin, message } from "antd";
+import { Button, DatePicker, Input, message } from "antd";
 import {
   PlusOutlined,
   SearchOutlined,
@@ -14,6 +14,7 @@ import { useLocation, useNavigate, useParams } from "react-router-dom";
 import dayjs from "dayjs";
 import { api } from "@/lib/api";
 import EmptyState from "@/components/common/EmptyState";
+import { Busy, Sk, SkGroups } from "@/components/common/Skeleton";
 import { useIsMobile } from "@/hooks/useIsMobile";
 import { useFabAction } from "@/hooks/useFabAction";
 import CategoryIcon from "@/components/common/CategoryIcon";
@@ -173,13 +174,13 @@ function TxRow({
 
 export default function Transactions() {
   useAmountsHidden(); // re-render when the eye flips
-  const [txns, setTxns] = useState<Transaction[]>([]);
+  const [txns, setTxns] = useState<Transaction[]>(() => api.peek<Transaction[]>("/transactions") ?? []);
   const [loading, setLoading] = useState(true);
   const [searchOpen, setSearchOpen] = useState(false);
   const [searchQuery, setSearchQuery] = useState("");
   const [direction, setDirection] = useState<Direction>("all");
   const [categoryFilter, setCategoryFilter] = useState<string>("all");
-  const [categories, setCategories] = useState<CategoryLite[]>([]);
+  const [categories, setCategories] = useState<CategoryLite[]>(() => api.peek<CategoryLite[]>("/categories") ?? []);
   const [formOpen, setFormOpen] = useState(false);
   const [editingTx, setEditingTx] = useState<EditableTransaction | null>(null);
   const [mobileTab, setMobileTab] = useState<"list" | "insights">("list");
@@ -507,9 +508,58 @@ export default function Transactions() {
     };
   }, [insightTxns]);
 
-  if (loading) {
-    return <Spin size="large" className="flex justify-center mt-20" />;
-  }
+  // First load: the page draws at once and only the amounts, the donut and
+  // the rows are grey blocks (canvas row 16). A reload after a save keeps the
+  // list on screen.
+  const skeleton = loading && txns.length === 0;
+
+  const spendSkeleton = (
+    <Busy>
+      <div className="panel" style={{ padding: "18px 20px" }}>
+        <div style={{ color: "var(--t1)", fontWeight: 600, marginBottom: 16, fontSize: 14 }}>
+          Spending by category
+        </div>
+        <div style={{ display: "flex", justifyContent: "center", marginBottom: 18 }}>
+          <span className="sk c" style={{ width: 168, height: 168, display: "grid", placeItems: "center" }}>
+            <span
+              style={{
+                width: 124,
+                height: 124,
+                borderRadius: "50%",
+                background: "var(--panel)",
+                display: "flex",
+                flexDirection: "column",
+                alignItems: "center",
+                justifyContent: "center",
+                gap: 6,
+              }}
+            >
+              <span style={{ color: "var(--t3)", fontSize: 11.5 }}>Total</span>
+              <Sk w={72} h={14} />
+            </span>
+          </span>
+        </div>
+        {[
+          ["46%", 72],
+          ["38%", 64],
+          ["52%", 60],
+          ["30%", 56],
+          ["42%", 48],
+        ].map(([w1, w2], i) => (
+          <div
+            key={i}
+            style={{ display: "flex", alignItems: "center", justifyContent: "space-between", gap: 12, padding: "9px 0" }}
+          >
+            <span style={{ display: "flex", alignItems: "center", gap: 9, flex: 1, minWidth: 0 }}>
+              <Sk w={24} h={24} round />
+              <Sk w={w1} h={13} />
+            </span>
+            <Sk w={w2} h={13} />
+          </div>
+        ))}
+      </div>
+    </Busy>
+  );
 
   const summaryRail = (
     <div style={{ display: "flex", flexDirection: "column", gap: 14 }}>
@@ -559,7 +609,13 @@ export default function Transactions() {
                 fontVariantNumeric: "tabular-nums",
               }}
             >
-              {r.sign} RM {fmt(r.val)}
+              {skeleton ? (
+                <Sk w={104} h="0.8em" inline />
+              ) : (
+                <span className="fade-in">
+                  {r.sign} RM {fmt(r.val)}
+                </span>
+              )}
             </span>
           </div>
         ))}
@@ -581,12 +637,18 @@ export default function Transactions() {
               fontVariantNumeric: "tabular-nums",
             }}
           >
-            {summary.net >= 0 ? "+ " : "− "}RM {fmt(Math.abs(summary.net))}
+            {skeleton ? (
+              <Sk w={124} h="0.8em" inline />
+            ) : (
+              <span className="fade-in">
+                {summary.net >= 0 ? "+ " : "− "}RM {fmt(Math.abs(summary.net))}
+              </span>
+            )}
           </span>
         </div>
       </div>
 
-      {spendByCategory.slices.length > 0 && (
+      {skeleton ? spendSkeleton : spendByCategory.slices.length > 0 && (
         <div className="panel" style={{ padding: "18px 20px" }}>
           <div
             style={{
@@ -701,11 +763,15 @@ export default function Transactions() {
 
   const timeline = (
     <div className="panel" style={{ overflow: "hidden" }} {...swipeHandlers}>
-      {dayGroups.length === 0 ? (
+      {skeleton ? (
+        <Busy>
+          <SkGroups groups={[3, 2, 3]} head="day-head" avatar={38} />
+        </Busy>
+      ) : dayGroups.length === 0 ? (
         <EmptyState emoji="receipt">No transactions</EmptyState>
       ) : (
         dayGroups.map((day) => (
-          <div key={day.date}>
+          <div key={day.date} className="fade-in">
             <div className="day-head">
               <span className="lbl">
                 <span className="d">{day.label}</span>
@@ -875,7 +941,13 @@ export default function Transactions() {
                 fontVariantNumeric: "tabular-nums",
               }}
             >
-              {hero.value >= 0 ? "+ " : "− "}RM {fmt(Math.abs(hero.value))}
+              {skeleton ? (
+                <Sk w={150} h="0.8em" inline />
+              ) : (
+                <span className="fade-in">
+                  {hero.value >= 0 ? "+ " : "− "}RM {fmt(Math.abs(hero.value))}
+                </span>
+              )}
             </div>
           </div>
           <span

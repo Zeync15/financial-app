@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useState } from "react";
-import { Spin, message } from "antd";
+import { message } from "antd";
 import { useLocation, useNavigate } from "react-router-dom";
 import {
   PlusOutlined,
@@ -10,6 +10,7 @@ import {
 } from "@ant-design/icons";
 import { api } from "@/lib/api";
 import EmptyState from "@/components/common/EmptyState";
+import { RailCardsSkeleton } from "@/components/common/Skeleton";
 import PrivacyToggle from "@/components/common/PrivacyToggle";
 import { MASK, amountsHidden, useAmountsHidden } from "@/lib/privacy";
 import { useIsMobile } from "@/hooks/useIsMobile";
@@ -442,7 +443,7 @@ function AddInstalmentModal({
 }
 
 export default function Instalments() {
-  const [items, setItems] = useState<Instalment[]>([]);
+  const [items, setItems] = useState<Instalment[]>(() => api.peek<Instalment[]>("/instalments") ?? []);
   const [loading, setLoading] = useState(true);
   const [modalOpen, setModalOpen] = useState(false);
   const isMobile = useIsMobile();
@@ -528,9 +529,9 @@ export default function Instalments() {
     };
   }, [items]);
 
-  if (loading) {
-    return <Spin size="large" className="flex justify-center mt-20" />;
-  }
+  // First load: title and buttons stay on screen, the data parts are grey
+  // blocks (canvas row 16). A reload after a save keeps what is shown.
+  const skeleton = loading && items.length === 0;
 
   const summaryRail = (
     <div style={{ display: "flex", flexDirection: "column", gap: 14 }}>
@@ -641,7 +642,9 @@ export default function Instalments() {
         </div>
       </div>
 
-      {items.length === 0 ? (
+      {skeleton ? (
+        <RailCardsSkeleton isMobile={isMobile} cards={3} />
+      ) : items.length === 0 ? (
         <div className="panel">
           <EmptyState emoji="spiral_calendar">No instalments yet</EmptyState>
         </div>

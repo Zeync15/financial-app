@@ -12,19 +12,84 @@
 <style>
 body{margin:0}
 a{color:#1ec98a}a:hover{color:#5fe0b0}
+.sk{display:block;border-radius:6px;background:linear-gradient(90deg,rgba(255,255,255,.06) 0%,rgba(255,255,255,.06) 40%,rgba(255,255,255,.14) 50%,rgba(255,255,255,.06) 60%,rgba(255,255,255,.06) 100%);background-size:300% 100%;animation:sk-sweep 1.6s ease-in-out infinite}
+.sk.c{border-radius:50%}
+@keyframes sk-sweep{from{background-position:100% 0}to{background-position:0 0}}
+.spin{position:relative;width:32px;height:32px;transform:rotate(45deg);animation:spin-rot 1.2s linear infinite}
+.spin span{position:absolute;width:14px;height:14px;border-radius:50%;background:#1ec98a;opacity:.3;animation:spin-dot 1s linear infinite alternate}
+.spin span:nth-child(1){top:0;left:0}.spin span:nth-child(2){top:0;right:0;animation-delay:.4s}.spin span:nth-child(3){right:0;bottom:0;animation-delay:.8s}.spin span:nth-child(4){bottom:0;left:0;animation-delay:1.2s}
+@keyframes spin-rot{to{transform:rotate(405deg)}}
+@keyframes spin-dot{to{opacity:1}}
+@media (prefers-reduced-motion: reduce){.sk,.spin,.spin span{animation:none}}
 </style>
 </helmet>
 <div class="fa-root" style="width: {{rootW}}; height: {{rootH}}; position: relative; overflow: hidden; display: flex; flex-direction: {{rootDir}}">
-  <dc-import name="Nav" size="{{size}}" active="dashboard" proposed="{{proposed}}" hint-size="{{navHint}}"></dc-import>
+  <dc-import name="Nav" size="{{size}}" active="dashboard" proposed="{{proposed}}" privacy="{{privOn}}" hint-size="{{navHint}}"></dc-import>
   <main style="flex: 1; min-width: 0; min-height: 0; overflow: auto; padding: {{pad}}">
 
-    <div class="titlebar">
-      <h1 class="h1" style="font-size: {{h1Size}}">Dashboard</h1>
-      <sc-if value="{{isDesktop}}" hint-placeholder-val="{{true}}">
-        <button class="btn-primary-emerald" onClick="{{openAccount}}"><span class="ic i-plus"></span>Add Account</button>
-      </sc-if>
-    </div>
+    <sc-if value="{{ldSpin}}" hint-placeholder-val="{{false}}">
+      <div role="status" aria-label="Loading" style="display: flex; justify-content: center; margin-top: 80px"><div class="spin"><span></span><span></span><span></span><span></span></div></div>
+    </sc-if>
 
+    <sc-if value="{{showTop}}" hint-placeholder-val="{{true}}">
+    <div class="titlebar" style="{{tbStyle}}">
+      <h1 class="h1" style="font-size: {{h1Size}}">Dashboard</h1>
+      <div style="display: flex; align-items: center; gap: 10px">
+        <sc-if value="{{privOn}}" hint-placeholder-val="{{false}}">
+          <button aria-label="{{eyeLabel}}" title="{{eyeLabel}}" onClick="{{toggleHide}}" style="width: 44px; height: 44px; padding: 0; border-radius: 12px; border: 1px solid {{eyeBorder}}; background: {{eyeBg}}; color: {{eyeColor}}; display: grid; place-items: center; cursor: pointer">
+            <sc-if value="{{hide}}" hint-placeholder-val="{{true}}"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 3l18 18"></path><path d="M10.6 5.1A10.8 10.8 0 0 1 12 5c6.4 0 10 7 10 7a17.7 17.7 0 0 1-3.2 4.1"></path><path d="M6.6 6.6C3.8 8.4 2 12 2 12s3.6 7 10 7c1.9 0 3.6-.6 5-1.5"></path><path d="M9.9 9.9a3 3 0 0 0 4.2 4.2"></path></svg></sc-if>
+            <sc-if value="{{showing}}" hint-placeholder-val="{{false}}"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z"></path><circle cx="12" cy="12" r="3"></circle></svg></sc-if>
+          </button>
+        </sc-if>
+        <sc-if value="{{isDesktop}}" hint-placeholder-val="{{true}}">
+          <button class="btn-primary-emerald" onClick="{{openAccount}}"><span class="ic i-plus"></span>Add Account</button>
+        </sc-if>
+      </div>
+    </div>
+    </sc-if>
+
+    <sc-if value="{{ldSkel}}" hint-placeholder-val="{{false}}">
+      <div aria-busy="true" style="display: flex; flex-direction: {{bandDir}}; gap: 14px; margin-bottom: 16px">
+        <div class="panel" style="padding: {{heroPad}}; width: {{heroW}}; flex: 0 0 auto; box-sizing: border-box">
+          <div style="color: var(--t2); font-size: 13px">Net worth</div>
+          <span class="sk" style="width: {{skHeroW}}; height: {{skHeroH}}; margin: 10px 0 18px"></span>
+          <div style="display: flex; justify-content: space-between; align-items: flex-start; gap: 12px">
+            <div>
+              <div style="color: var(--t3); font-size: 11.5px">Assets</div>
+              <span class="sk" style="width: 92px; height: 14px; margin-top: 6px"></span>
+            </div>
+            <div style="display: flex; flex-direction: column; align-items: flex-end">
+              <div style="color: var(--t3); font-size: 11.5px">Liabilities</div>
+              <span class="sk" style="width: 92px; height: 14px; margin-top: 6px"></span>
+            </div>
+          </div>
+        </div>
+        <div style="display: flex; flex-direction: column; gap: 14px; flex: 1">
+          <div style="display: flex; gap: 14px">
+            <div class="panel" style="padding: 16px 18px; flex: 1">
+              <div class="kpi-lbl"><span class="ic i-arrow-up" style="color: var(--pos)"></span>Income</div>
+              <span class="sk" style="width: 64%; height: 18px; margin-top: 9px"></span>
+            </div>
+            <div class="panel" style="padding: 16px 18px; flex: 1">
+              <div class="kpi-lbl"><span class="ic i-arrow-down" style="color: var(--neg)"></span>Expenses</div>
+              <span class="sk" style="width: 64%; height: 18px; margin-top: 9px"></span>
+            </div>
+          </div>
+          <div style="display: flex; gap: 14px">
+            <div class="panel" style="padding: 16px 18px; flex: 1">
+              <div class="kpi-lbl"><span class="ic i-rise" style="color: var(--pos)"></span>Yearly gain</div>
+              <span class="sk" style="width: 64%; height: 18px; margin-top: 9px"></span>
+            </div>
+            <div class="panel" style="padding: 16px 18px; flex: 1">
+              <div class="kpi-lbl"><svg viewBox="0 0 24 24" width="1em" height="1em" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v17M5 21h14M6 8h12M6 8l-3 7a3 3 0 0 0 6 0L6 8zM18 8l-3 7a3 3 0 0 0 6 0L18 8z"></path></svg>Debt service ratio</div>
+              <span class="sk" style="width: 36%; height: 18px; margin-top: 9px"></span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </sc-if>
+
+    <sc-if value="{{ldNone}}" hint-placeholder-val="{{true}}">
     <div style="display: flex; flex-direction: {{bandDir}}; gap: 14px; margin-bottom: 16px">
       <div class="panel" style="padding: {{heroPad}}; width: {{heroW}}; flex: 0 0 auto">
         <div style="color: var(--t2); font-size: 13px">Net worth</div>
@@ -44,26 +109,36 @@ a{color:#1ec98a}a:hover{color:#5fe0b0}
         <div style="display: flex; gap: 14px">
           <div class="panel" style="padding: 16px 18px; flex: 1">
             <div class="kpi-lbl"><span class="ic i-arrow-up" style="color: var(--pos)"></span>Income</div>
-            <div class="kpi-val" style="color: var(--pos)">RM 8,700.00</div>
+            <div class="kpi-val" style="color: var(--pos); font-size: {{kpiSize}}; white-space: {{kpiWrap}}">{{d.inc}}</div>
           </div>
           <div class="panel" style="padding: 16px 18px; flex: 1">
             <div class="kpi-lbl"><span class="ic i-arrow-down" style="color: var(--neg)"></span>Expenses</div>
-            <div class="kpi-val" style="color: var(--neg)">RM 4,318.65</div>
+            <div class="kpi-val" style="color: var(--neg); font-size: {{kpiSize}}; white-space: {{kpiWrap}}">{{d.exp}}</div>
           </div>
         </div>
         <div style="display: flex; gap: 14px">
           <div class="panel" style="padding: 16px 18px; flex: 1">
             <div class="kpi-lbl"><span class="ic i-rise" style="color: var(--pos)"></span>Yearly gain</div>
-            <div class="kpi-val" style="color: var(--pos)">{{d.gain}}</div>
+            <div class="kpi-val" style="color: var(--pos); font-size: {{kpiSize}}; white-space: {{kpiWrap}}">{{d.gain}}</div>
           </div>
-          <button class="panel" onClick="{{openIncome}}" style="padding: 16px 18px; flex: 1; text-align: left; cursor: pointer; font-family: inherit">
-            <div class="kpi-lbl"><svg viewBox="0 0 24 24" width="1em" height="1em" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v17M5 21h14M6 8h12M6 8l-3 7a3 3 0 0 0 6 0L6 8zM18 8l-3 7a3 3 0 0 0 6 0L18 8z"></path></svg>Debt service ratio</div>
-            <div class="kpi-val">37%</div>
-          </button>
+          <sc-if value="{{dsrClick}}" hint-placeholder-val="{{true}}">
+            <button class="panel" onClick="{{openIncome}}" style="padding: 16px 18px; flex: 1; text-align: left; cursor: pointer; font-family: inherit">
+              <div class="kpi-lbl"><svg viewBox="0 0 24 24" width="1em" height="1em" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v17M5 21h14M6 8h12M6 8l-3 7a3 3 0 0 0 6 0L6 8zM18 8l-3 7a3 3 0 0 0 6 0L18 8z"></path></svg>Debt service ratio</div>
+              <div class="kpi-val" style="font-size: {{kpiSize}}; white-space: {{kpiWrap}}">{{dsrText}}</div>
+            </button>
+          </sc-if>
+          <sc-if value="{{dsrStatic}}" hint-placeholder-val="{{false}}">
+            <div class="panel" style="padding: 16px 18px; flex: 1">
+              <div class="kpi-lbl"><svg viewBox="0 0 24 24" width="1em" height="1em" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v17M5 21h14M6 8h12M6 8l-3 7a3 3 0 0 0 6 0L6 8zM18 8l-3 7a3 3 0 0 0 6 0L18 8z"></path></svg>Debt service ratio</div>
+              <div class="kpi-val" style="font-size: {{kpiSize}}; white-space: {{kpiWrap}}">{{dsrText}}</div>
+            </div>
+          </sc-if>
         </div>
       </div>
     </div>
+    </sc-if>
 
+    <sc-if value="{{showTop}}" hint-placeholder-val="{{true}}">
     <div style="margin-bottom: 16px">
       <div class="{{segClass}}">
         <sc-for list="{{tabs}}" as="t" hint-placeholder-count="2">
@@ -71,7 +146,35 @@ a{color:#1ec98a}a:hover{color:#5fe0b0}
         </sc-for>
       </div>
     </div>
+    </sc-if>
 
+    <sc-if value="{{ldSkel}}" hint-placeholder-val="{{false}}">
+      <div class="panel" aria-busy="true" style="overflow: hidden">
+        <div style="display: grid; grid-template-columns: {{colsTpl}}">
+          <sc-for list="{{skCols}}" as="col" hint-placeholder-count="2">
+            <div style="border-left: {{col.border}}">
+              <sc-for list="{{col.groups}}" as="g" hint-placeholder-count="2">
+                <div>
+                  <div class="grp-head"><span class="sk" style="width: {{g.w}}; height: 11px"></span><span class="sk" style="width: 84px; height: 13px"></span></div>
+                  <sc-for list="{{g.rows}}" as="r" hint-placeholder-count="3">
+                    <div style="display: flex; align-items: center; gap: 12px; padding: 12px 18px; border-bottom: {{r.border}}">
+                      <span class="sk c" style="width: 36px; height: 36px; flex: 0 0 auto"></span>
+                      <div style="flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 7px">
+                        <span class="sk" style="width: {{r.w1}}; height: 13px"></span>
+                        <span class="sk" style="width: {{r.w2}}; height: 10px"></span>
+                      </div>
+                      <span class="sk" style="width: {{r.w3}}; height: 14px; flex: 0 0 auto"></span>
+                    </div>
+                  </sc-for>
+                </div>
+              </sc-for>
+            </div>
+          </sc-for>
+        </div>
+      </div>
+    </sc-if>
+
+    <sc-if value="{{ldNone}}" hint-placeholder-val="{{true}}">
     <div class="panel" style="overflow: hidden">
       <sc-if value="{{isAccounts}}" hint-placeholder-val="{{true}}">
         <div style="display: grid; grid-template-columns: {{colsTpl}}">
@@ -126,6 +229,7 @@ a{color:#1ec98a}a:hover{color:#5fe0b0}
         </sc-for>
       </sc-if>
     </div>
+    </sc-if>
   </main>
 
   <sc-if value="{{showFab}}" hint-placeholder-val="{{false}}">
@@ -167,9 +271,31 @@ a{color:#1ec98a}a:hover{color:#5fe0b0}
       <div class="fm-foot"><div class="fm-foot-right"><button class="btn-pill ghost" onClick="{{close}}">Cancel</button><button class="btn-pill primary">Save</button></div></div>
     </div>
   </sc-if>
+
+  <sc-if value="{{privacyOpen}}" hint-placeholder-val="{{false}}">
+    <div class="scrim" onClick="{{close}}"></div>
+    <div class="{{boxClass}}" role="dialog" aria-label="Privacy" style="padding-bottom: {{sheetPadB}}; width: {{privW}}; margin-left: {{privML}}">
+      <sc-if value="{{isPhone}}" hint-placeholder-val="{{false}}"><div class="sheet-grip"></div></sc-if>
+      <sc-if value="{{isDesktop}}" hint-placeholder-val="{{true}}"><button class="fm-x" aria-label="Close" onClick="{{close}}">×</button></sc-if>
+      <div class="fm-head"><span class="fm-head-ic"><svg viewBox="0 0 24 24" width="1em" height="1em" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 3l18 18"></path><path d="M10.6 5.1A10.8 10.8 0 0 1 12 5c6.4 0 10 7 10 7a17.7 17.7 0 0 1-3.2 4.1"></path><path d="M6.6 6.6C3.8 8.4 2 12 2 12s3.6 7 10 7c1.9 0 3.6-.6 5-1.5"></path><path d="M9.9 9.9a3 3 0 0 0 4.2 4.2"></path></svg></span>Privacy</div>
+      <div class="fm-body">
+        <sc-for list="{{switches}}" as="sw" hint-placeholder-count="2">
+          <button role="switch" aria-checked="{{sw.checked}}" onClick="{{sw.flip}}" style="display: flex; align-items: center; gap: 16px; width: 100%; padding: 12px 0; border: 0; border-bottom: {{sw.border}}; background: transparent; color: inherit; font-family: inherit; text-align: left; cursor: pointer">
+            <span style="flex: 1; min-width: 0">
+              <span style="display: block; color: var(--t1); font-size: 15px; font-weight: 600">{{sw.label}}</span>
+              <span style="display: block; color: var(--t2); font-size: 13px; margin-top: 3px; line-height: 1.4">{{sw.hint}}</span>
+            </span>
+            <span style="flex: 0 0 auto; position: relative; width: 44px; height: 26px; border-radius: 13px; background: {{sw.track}}"><span style="position: absolute; top: 3px; left: {{sw.knobX}}; width: 20px; height: 20px; border-radius: 50%; background: #fff"></span></span>
+          </button>
+        </sc-for>
+        <div class="field-hint" style="margin-top: 12px">Saved on this computer only. The eye at the top of every page shows or hides amounts at any time.</div>
+      </div>
+      <div class="fm-foot"><div class="fm-foot-right"><button class="btn-pill primary" onClick="{{close}}">Done</button></div></div>
+    </div>
+  </sc-if>
 </div>
 </x-dc>
-<script type="text/x-dc" data-dc-script data-props='{"size":{"editor":"enum","options":["desktop","phone"],"default":"desktop"},"tab":{"editor":"enum","options":["accounts","allocation"],"default":"accounts"},"form":{"editor":"enum","options":["none","account","income"],"default":"none"},"proposed":{"editor":"boolean","default":true},"labels":{"editor":"boolean","default":true},"$preview":{"width":1440,"height":900}}'>
+<script type="text/x-dc" data-dc-script data-props='{"size":{"editor":"enum","options":["desktop","phone"],"default":"desktop"},"tab":{"editor":"enum","options":["accounts","allocation"],"default":"accounts"},"form":{"editor":"enum","options":["none","account","income","privacy"],"default":"none"},"privacy":{"editor":"enum","options":["off","hidden","shown"],"default":"off"},"proposed":{"editor":"boolean","default":true},"labels":{"editor":"boolean","default":true},"pills":{"editor":"enum","options":["now","proposed"],"default":"proposed"},"gain":{"editor":"enum","options":["sample","six","seven"],"default":"sample"},"fit":{"editor":"boolean","default":true},"loading":{"editor":"enum","options":["none","spinner","skeleton"],"default":"none"},"$preview":{"width":1440,"height":900}}'>
 class Component extends DCLogic {
   renderVals() {
     const s = this.state || {};
@@ -183,6 +309,15 @@ class Component extends DCLogic {
     const tab = s.tab ?? this.props.tab ?? 'accounts';
     const form = s.form ?? this.props.form ?? 'none';
     const fmt = (n) => Math.abs(n).toLocaleString('en-MY', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+    // privacy: the hide-amounts switch approved 30 Nov 2026 (row 14), built and live since 1 Dec 2026 (PR 36, commit e61ddf3). Default: shown (eye visible, amounts shown) wherever proposed is on, so the Design page draws the eye; off (no eye) on the Before boards. off: no eye.
+    // hidden / shown: the eye at the top right; it starts hidden or shown, and a tap flips it.
+    // Hidden, every RM amount reads "RM ••••" and every unit count "•••• units" (1 Dec 2026); signs, colours and percentages stay.
+    const PV = this.props.privacy ?? (P ? 'shown' : 'off');
+    const privOn = PV === 'hidden' || PV === 'shown';
+    const hide = privOn && (s.hide ?? PV === 'hidden');
+    // pills: the dashboard pill change approved 1 Dec 2026 (row 15), built (not committed yet), so on by default wherever proposed is on; the row 15 Now boards pass now. now: the old look (22px, wraps). proposed: pill numbers 19px on one line, and with amounts hidden the debt service ratio reads •••• (pill, donut centre and its percentages) and the pill can't be tapped.
+    const PL = (this.props.pills ?? (P ? 'proposed' : 'now')) === 'proposed';
+    const M = (t) => hide ? String(t).replace(/RM\s?[\d,]+(\.\d+)?/g, 'RM ••••').replace(/[\d,]+(\.\d+)?\s+units?\b/g, '•••• units') : t;
     const T = {
       checking: ['Checking', '#1677ff', 'i-bank'],
       savings: ['Savings', '#52c41a', 'i-save'],
@@ -219,17 +354,17 @@ class Component extends DCLogic {
       const sum = rows.reduce((a, r) => a + r.bal, 0);
       return {
         title,
-        total: (neg ? '−' + sp : '') + 'RM ' + fmt(sum),
+        total: M((neg ? '−' + sp : '') + 'RM ' + fmt(sum)),
         color: neg ? 'var(--neg)' : 'var(--t1)',
         rows: rows.map((r, i) => {
           const t = T[r.type];
           const isDebt = !!debt[r.type] || r.bal < 0;
           return {
             name: L && r.nn ? r.nn : r.name,
-            sub: L && r.ns ? r.ns : t[0] + (r.inst ? ' · ' + r.inst : ''),
+            sub: M(L && r.ns ? r.ns : t[0] + (r.inst ? ' · ' + r.inst : '')),
             subColor: L && r.ns ? 'var(--t2)' : 'var(--t3)',
             color: t[1], tint: 'color-mix(in oklab, ' + t[1] + ' 24%, transparent)', icon: 'ic ' + t[2],
-            balance: (isDebt ? '−' + sp : '') + (P ? 'RM ' : 'MYR ') + fmt(r.bal),
+            balance: M((isDebt ? '−' + sp : '') + (P ? 'RM ' : 'MYR ') + fmt(r.bal)),
             balColor: isDebt ? 'var(--neg)' : 'var(--t1)',
             border: i < rows.length - 1 ? '1px solid var(--line-soft)' : 'none'
           };
@@ -240,7 +375,8 @@ class Component extends DCLogic {
       ? [{ border: 'none', groups }]
       : [{ border: 'none', groups: groups.slice(0, 2) }, { border: '1px solid var(--line-soft)', groups: groups.slice(2) }];
 
-    const section = (title, centerLabel, centerText, data) => {
+    const dsrMask = PL && hide;
+    const section = (title, centerLabel, centerText, data, maskPct) => {
       let acc = 0;
       const total = data.reduce((a, d) => a + d.pct, 0) || 1;
       const stops = data.map((d) => {
@@ -248,9 +384,9 @@ class Component extends DCLogic {
         return d.color + ' ' + from.toFixed(2) + '% ' + to.toFixed(2) + '%';
       });
       return {
-        title, centerLabel, centerText,
+        title, centerLabel, centerText: maskPct ? '••••' : M(centerText),
         donut: 'conic-gradient(' + stops.join(', ') + ')',
-        rows: data.map((d) => ({ label: d.label, color: d.color, w: d.pct + '%', text: 'RM ' + fmt(d.val) + ' · ' + d.pct + '%' }))
+        rows: data.map((d) => ({ label: d.label, color: d.color, w: d.pct + '%', text: M('RM ' + fmt(d.val) + ' · ' + (maskPct ? '••••' : d.pct + '%')) }))
       };
     };
     const alloc = [
@@ -264,19 +400,72 @@ class Component extends DCLogic {
       section('Debt Service Ratio', 'DSR', '37%', [
         { label: 'Debt obligations', val: 2800.74, pct: 37, color: '#ff6b6b' },
         { label: 'Free income', val: 4699.26, pct: 63, color: '#1ec98a' }
-      ])
+      ], dsrMask)
     ];
+
+    const d = Object.fromEntries(Object.entries(Object.assign(P
+        ? { net: '− RM 351,693.18', assets: 'RM 105,890.17', liab: 'RM 457,583.35', gain: '+ RM 41,280.00' }
+        : { net: 'RM -351,693.18', assets: 'RM 105,890', liab: 'RM 457,583', gain: '+RM 41,280' },
+        { inc: 'RM 8,700.00', exp: 'RM 4,318.65' },
+        // gain: a bigger yearly gain to test the pill width (row 15). sample: the usual RM 41,280.00.
+        ({ six: { gain: '+ RM 141,280.00' }, seven: { gain: '+ RM 1,141,280.00' } })[this.props.gain] || {})).map(([k, v]) => [k, M(v)]));
+    const dsrText = dsrMask ? '••••' : '37%';
+    // fit: shrink to fit (row 15, approved and built 1 Dec 2026), on by default; the row 15 overflow demo boards pass false. The four pill numbers start at 19px; when the longest one is too wide for its pill they all step down together, 1px at a time, to at most 14px, so the four stay the same size. A pill holds about 146px of text on iPhone 17 and 386px on desktop; at 19px a character is about 0.53em wide.
+    const room = phone ? 146 : 386;
+    const longest = Math.max(d.inc.length, d.exp.length, d.gain.length, dsrText.length);
+    const fitPx = Math.max(14, Math.min(19, Math.floor(room / (0.53 * longest))));
+    const kpiPx = !PL ? 22 : (this.props.fit ?? true) ? fitPx : 19;
+
+    // loading: the page while its data loads (row 16, proposed 1 Dec 2026). none: loaded, the default everywhere else.
+    // spinner: the live look, Ant Design's large spinner alone, 80px down, title and all hidden.
+    // skeleton: the proposal. The title, eye, Add Account, the labels and the tabs draw at once; numbers and
+    // account rows are grey blocks at the real sizes, with a soft shimmer, so nothing moves when the data lands.
+    const LD = this.props.loading ?? 'none';
+    const skRow = (w1, w2, w3, last) => ({ w1, w2, w3, border: last ? 'none' : '1px solid var(--line-soft)' });
+    const skGroups = [
+      { w: '96px', rows: [skRow('62%', '38%', '84px'), skRow('48%', '30%', '72px'), skRow('56%', '34%', '64px'), skRow('34%', '22%', '58px', true)] },
+      { w: '78px', rows: [skRow('30%', '52%', '88px'), skRow('26%', '46%', '80px'), skRow('34%', '50%', '76px', true)] },
+      { w: '52px', rows: [skRow('44%', '36%', '76px'), skRow('38%', '62%', '96px'), skRow('46%', '58%', '84px', true)] },
+      { w: '84px', rows: [skRow('40%', '54%', '72px'), skRow('34%', '50%', '68px', true)] }
+    ];
+    const skCols = phone
+      ? [{ border: 'none', groups: skGroups.slice(0, 2) }]
+      : [{ border: 'none', groups: skGroups.slice(0, 2) }, { border: '1px solid var(--line-soft)', groups: skGroups.slice(2) }];
 
     return {
       size, isPhone: phone, isDesktop: !phone, proposed: P,
-      d: P
-        ? { net: '− RM 351,693.18', assets: 'RM 105,890.17', liab: 'RM 457,583.35', gain: '+ RM 41,280.00' }
-        : { net: 'RM -351,693.18', assets: 'RM 105,890', liab: 'RM 457,583', gain: '+RM 41,280' },
+      ldSpin: LD === 'spinner', ldSkel: LD === 'skeleton', ldNone: LD === 'none', showTop: LD !== 'spinner',
+      skCols, skHeroW: phone ? '58%' : '72%', skHeroH: phone ? '26px' : '30px',
+      d,
+      privOn, hide, showing: privOn && !hide,
+      kpiSize: kpiPx + 'px', kpiWrap: PL ? 'nowrap' : 'normal',
+      dsrText, dsrClick: !dsrMask, dsrStatic: dsrMask,
+      eyeLabel: hide ? 'Show amounts' : 'Hide amounts',
+      eyeColor: hide ? 'var(--accent)' : 'var(--t2)',
+      eyeBg: hide ? 'color-mix(in oklab, var(--accent) 14%, transparent)' : 'transparent',
+      eyeBorder: hide ? 'color-mix(in oklab, var(--accent) 45%, transparent)' : 'var(--line)',
+      toggleHide: () => this.setState({ hide: !hide }),
+      privacyOpen: form === 'privacy',
+      privW: phone ? 'auto' : '480px', privML: phone ? '0px' : '-240px',
+      switches: [
+        ['open', 'Hide amounts when the app opens', 'Every visit starts with RM ••••. Tap the eye to see them.'],
+        ['leave', 'Hide again when I leave the app', phone ? 'Switching apps or locking the phone hides them again.' : 'Switching to another tab or window hides them again.']
+      ].map(([k, label, hint], i) => {
+        const on = s['sw_' + k] ?? true;
+        return {
+          label, hint, checked: on ? 'true' : 'false',
+          track: on ? 'var(--accent)' : 'rgba(255, 255, 255, 0.18)', knobX: on ? '21px' : '3px',
+          border: i === 0 ? '1px solid var(--line-soft)' : '0',
+          flip: () => this.setState({ ['sw_' + k]: !on })
+        };
+      }),
       navHint: phone ? '402px,90px' : '200px,900px',
       rootW: phone ? '402px' : '1440px', rootH: phone ? '874px' : '900px',
       rootDir: phone ? 'column-reverse' : 'row',
       pad: phone ? '12px 12px 84px' : '24px',
       h1Size: phone ? '22px' : '26px',
+      // tbStyle: the title row's height (built 1 Dec 2026, PR 37). Phone: exactly the title's height, so the 44px eye and the 40px search or refresh overhang it; 20px under the title on every page. Desktop: at least the eye's height, so a page without it lines up; 22.5px under the title.
+      tbStyle: phone ? 'height: 33px' : 'min-height: 44px',
       bandDir: phone ? 'column' : 'row',
       heroPad: phone ? '18px 20px' : '20px 24px', heroW: phone ? '100%' : '320px', heroSize: phone ? '28px' : '34px',
       segClass: phone ? 'seg full' : 'seg',

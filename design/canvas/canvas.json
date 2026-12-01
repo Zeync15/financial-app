@@ -347,14 +347,12 @@
       "x": 2762,
       "y": 0
     },
-    "P-size-17-new.dc.html": {"page": "proposed", "x": 0, "y": 14640, "w": 402, "h": 874, "title": "After (approved): iPhone 17 new transaction", "is_interactive": true, "radius": 36},
-    "P-size-17-delete.dc.html": {"page": "proposed", "x": 482, "y": 14640, "w": 402, "h": 874, "title": "After (approved): iPhone 17 delete", "is_interactive": true, "radius": 36},
     "P-bar-after-edit-phone.dc.html": {
       "h": 874,
       "is_interactive": true,
       "page": "proposed",
       "radius": 36,
-      "title": "After (proposed): iPhone edit transaction, above the bottom bar",
+      "title": "After (built, live): iPhone edit transaction, above the bottom bar",
       "w": 402,
       "x": 964,
       "y": 13340
@@ -364,7 +362,7 @@
       "is_interactive": true,
       "page": "proposed",
       "radius": 36,
-      "title": "After (proposed): iPhone new transaction, above the bottom bar",
+      "title": "After (built, live): iPhone new transaction, above the bottom bar",
       "w": 402,
       "x": 482,
       "y": 13340
@@ -479,12 +477,92 @@
       "x": 964,
       "y": 0
     },
+    "P-flow-a-form-phone.dc.html": {
+      "h": 874,
+      "is_interactive": true,
+      "page": "proposed",
+      "radius": 36,
+      "title": "Option A: iPhone, edit the totals",
+      "w": 402,
+      "x": 964,
+      "y": 18440
+    },
+    "P-flow-a-phone.dc.html": {
+      "h": 874,
+      "is_interactive": true,
+      "page": "proposed",
+      "radius": 36,
+      "title": "Option A: iPhone, two totals you type",
+      "w": 402,
+      "x": 482,
+      "y": 18440
+    },
+    "P-flow-a.dc.html": {
+      "h": 900,
+      "is_interactive": true,
+      "page": "proposed",
+      "radius": 10,
+      "title": "Option A: desktop, two totals you type",
+      "w": 1440,
+      "x": 3374,
+      "y": 18440
+    },
+    "P-flow-b-dep-phone.dc.html": {
+      "h": 874,
+      "is_interactive": true,
+      "page": "proposed",
+      "radius": 36,
+      "title": "Option B: iPhone, Deposits tab",
+      "w": 402,
+      "x": 1928,
+      "y": 18440
+    },
+    "P-flow-b-form-phone.dc.html": {
+      "h": 874,
+      "is_interactive": true,
+      "page": "proposed",
+      "radius": 36,
+      "title": "Option B: iPhone, add a deposit",
+      "w": 402,
+      "x": 2410,
+      "y": 18440
+    },
+    "P-flow-b-phone.dc.html": {
+      "h": 874,
+      "is_interactive": true,
+      "page": "proposed",
+      "radius": 36,
+      "title": "Option B: iPhone, Holdings tab",
+      "w": 402,
+      "x": 1446,
+      "y": 18440
+    },
+    "P-flow-b.dc.html": {
+      "h": 900,
+      "is_interactive": true,
+      "page": "proposed",
+      "radius": 10,
+      "title": "Option B: desktop, Deposits tab",
+      "w": 1440,
+      "x": 4894,
+      "y": 18440
+    },
+    "P-flow-now-phone.dc.html": {
+      "h": 874,
+      "is_interactive": true,
+      "page": "proposed",
+      "radius": 36,
+      "title": "Now (live): iPhone Investments",
+      "w": 402,
+      "x": 0,
+      "y": 18440
+    },
     "P-form-after-income-phone.dc.html": {
       "h": 874,
       "is_interactive": true,
       "page": "proposed",
       "radius": 36,
-      "title": "After (proposed): iPhone new transaction, income",
+      "title": "After (built, live): iPhone new transaction, income",
       "w": 402,
       "x": 482,
       "y": 8560
@@ -494,7 +572,7 @@
       "is_interactive": true,
       "page": "proposed",
       "radius": 10,
-      "title": "After (proposed): desktop new transaction, income",
+      "title": "After (built, live): desktop new transaction, income",
       "w": 1440,
       "x": 2484,
       "y": 8560
@@ -504,7 +582,7 @@
       "is_interactive": true,
       "page": "proposed",
       "radius": 36,
-      "title": "After (proposed): iPhone new transaction, expense",
+      "title": "After (built, live): iPhone new transaction, expense",
       "w": 402,
       "x": 482,
       "y": 7580
@@ -514,7 +592,7 @@
       "is_interactive": true,
       "page": "proposed",
       "radius": 36,
-      "title": "After (proposed): iPhone new transaction, transfer",
+      "title": "After (built, live): iPhone new transaction, transfer",
       "w": 402,
       "x": 482,
       "y": 9540
@@ -524,7 +602,7 @@
       "is_interactive": true,
       "page": "proposed",
       "radius": 10,
-      "title": "After (proposed): desktop new transaction, transfer",
+      "title": "After (built, live): desktop new transaction, transfer",
       "w": 1440,
       "x": 2484,
       "y": 9540
@@ -534,7 +612,7 @@
       "is_interactive": true,
       "page": "proposed",
       "radius": 10,
-      "title": "After (proposed): desktop new transaction, expense",
+      "title": "After (built, live): desktop new transaction, expense",
       "w": 1440,
       "x": 2484,
       "y": 7580
@@ -670,7 +748,7 @@
       "is_interactive": true,
       "page": "proposed",
       "radius": 36,
-      "title": "After (proposed): iPhone new category, emoji picker",
+      "title": "After (built, live): iPhone new category, emoji picker",
       "w": 402,
       "x": 482,
       "y": 11040
@@ -680,7 +758,7 @@
       "is_interactive": true,
       "page": "proposed",
       "radius": 10,
-      "title": "After (proposed): desktop edit category, emoji picker",
+      "title": "After (built, live): desktop edit category, emoji picker",
       "w": 1440,
       "x": 2966,
       "y": 11040
@@ -710,10 +788,110 @@
       "is_interactive": true,
       "page": "proposed",
       "radius": 36,
-      "title": "After (proposed): iPhone, searching \"pet\"",
+      "title": "After (built, live): iPhone, searching \"pet\"",
       "w": 402,
       "x": 964,
       "y": 11040
+    },
+    "P-retirement-dividends.dc.html": {
+      "h": 900,
+      "is_interactive": true,
+      "page": "proposed",
+      "radius": 10,
+      "title": "Built, live: desktop Retirement, dividends open",
+      "w": 1440,
+      "x": 3448,
+      "y": 15940
+    },
+    "P-retirement-edit-phone.dc.html": {
+      "h": 874,
+      "is_interactive": true,
+      "page": "proposed",
+      "radius": 36,
+      "title": "Built, live: iPhone Retirement details (edit)",
+      "w": 402,
+      "x": 964,
+      "y": 15940
+    },
+    "P-retirement-edit.dc.html": {
+      "h": 900,
+      "is_interactive": true,
+      "page": "proposed",
+      "radius": 10,
+      "title": "Built, live: desktop Retirement details (edit)",
+      "w": 1440,
+      "x": 4968,
+      "y": 15940
+    },
+    "P-retirement-more-phone.dc.html": {
+      "h": 874,
+      "is_interactive": true,
+      "page": "proposed",
+      "radius": 36,
+      "title": "Built, live: iPhone More sheet, Retirement row",
+      "w": 402,
+      "x": 1446,
+      "y": 15940
+    },
+    "P-retirement-paused-edit-phone.dc.html": {
+      "h": 874,
+      "is_interactive": true,
+      "page": "proposed",
+      "radius": 36,
+      "title": "Built, live: iPhone Retirement details, Contributing now off",
+      "w": 402,
+      "x": 482,
+      "y": 16960
+    },
+    "P-retirement-paused-phone.dc.html": {
+      "h": 874,
+      "is_interactive": true,
+      "page": "proposed",
+      "radius": 36,
+      "title": "Built, live: iPhone Retirement, not contributing (projection open)",
+      "w": 402,
+      "x": 0,
+      "y": 16960
+    },
+    "P-retirement-phone.dc.html": {
+      "h": 874,
+      "is_interactive": true,
+      "page": "proposed",
+      "radius": 36,
+      "title": "Built, live: iPhone Retirement",
+      "w": 402,
+      "x": 0,
+      "y": 15940
+    },
+    "P-retirement-proj-phone.dc.html": {
+      "h": 874,
+      "is_interactive": true,
+      "page": "proposed",
+      "radius": 36,
+      "title": "Built, live: iPhone Retirement, projection open",
+      "w": 402,
+      "x": 482,
+      "y": 15940
+    },
+    "P-size-17-delete.dc.html": {
+      "h": 874,
+      "is_interactive": true,
+      "page": "proposed",
+      "radius": 36,
+      "title": "After (built, live): iPhone 17 delete",
+      "w": 402,
+      "x": 482,
+      "y": 14640
+    },
+    "P-size-17-new.dc.html": {
+      "h": 874,
+      "is_interactive": true,
+      "page": "proposed",
+      "radius": 36,
+      "title": "After (built, live): iPhone 17 new transaction",
+      "w": 402,
+      "x": 0,
+      "y": 14640
     },
     "P-transactions-after-phone.dc.html": {
       "h": 874,
@@ -769,6 +947,61 @@
       "x": 2484,
       "y": 7920
     },
+    "Retirement-desktop.dc.html": {
+      "h": 900,
+      "is_interactive": true,
+      "radius": 10,
+      "title": "Desktop: Retirement",
+      "w": 1440,
+      "x": 1446,
+      "y": 10560
+    },
+    "Retirement-edit-phone.dc.html": {
+      "h": 874,
+      "is_interactive": true,
+      "radius": 36,
+      "title": "iPhone: Retirement details",
+      "w": 402,
+      "x": 964,
+      "y": 10560
+    },
+    "Retirement-edit.dc.html": {
+      "h": 900,
+      "is_interactive": true,
+      "radius": 10,
+      "title": "Desktop: Retirement details",
+      "w": 1440,
+      "x": 2966,
+      "y": 10560
+    },
+    "Retirement-phone.dc.html": {
+      "h": 874,
+      "is_interactive": true,
+      "radius": 36,
+      "title": "iPhone: Retirement",
+      "w": 402,
+      "x": 0,
+      "y": 10560
+    },
+    "Retirement-proj-phone.dc.html": {
+      "h": 874,
+      "is_interactive": true,
+      "radius": 36,
+      "title": "iPhone: Retirement, projection open",
+      "w": 402,
+      "x": 482,
+      "y": 10560
+    },
+    "Retirement.dc.html": {
+      "h": 900,
+      "is_interactive": true,
+      "page": "proposed",
+      "radius": 10,
+      "title": "Built, live: desktop Retirement (component board)",
+      "w": 1440,
+      "x": 1928,
+      "y": 15940
+    },
     "SignIn-phone.dc.html": {
       "h": 874,
       "radius": 36,
@@ -784,6 +1017,524 @@
       "w": 1440,
       "x": 482,
       "y": 0
+    },
+    "P-flow-b-cash-phone.dc.html": {
+      "page": "proposed",
+      "x": 2892,
+      "y": 18440,
+      "w": 402,
+      "h": 874,
+      "title": "Option B: iPhone, cash at broker",
+      "is_interactive": true,
+      "radius": 36
+    },
+    "P-cards-before-phone.dc.html": {
+      "page": "proposed",
+      "x": 0,
+      "y": 19940,
+      "w": 402,
+      "h": 874,
+      "title": "Before (live): iPhone holding cards",
+      "is_interactive": true,
+      "radius": 36
+    },
+    "P-cards-after-phone.dc.html": {
+      "page": "proposed",
+      "x": 482,
+      "y": 19940,
+      "w": 402,
+      "h": 874,
+      "title": "After (built, live): iPhone Holdings tab, new cards",
+      "is_interactive": true,
+      "radius": 36
+    },
+    "P-cards-before.dc.html": {
+      "page": "proposed",
+      "x": 1446,
+      "y": 19940,
+      "w": 1440,
+      "h": 900,
+      "title": "Before (live): desktop holding cards",
+      "is_interactive": true,
+      "radius": 10
+    },
+    "P-cards-after.dc.html": {
+      "page": "proposed",
+      "x": 2966,
+      "y": 19940,
+      "w": 1440,
+      "h": 900,
+      "title": "After (built, live): desktop Holdings tab, new cards",
+      "is_interactive": true,
+      "radius": 10
+    },
+    "P-cards-alloc-phone.dc.html": {
+      "page": "proposed",
+      "y": 19940,
+      "is_interactive": true,
+      "x": 964,
+      "w": 402,
+      "h": 874,
+      "title": "After (built, live): iPhone Allocation tab",
+      "radius": 36
+    },
+    "P-cards-alloc.dc.html": {
+      "page": "proposed",
+      "y": 19940,
+      "is_interactive": true,
+      "x": 4486,
+      "w": 1440,
+      "h": 900,
+      "title": "After (built, live): desktop Allocation tab",
+      "radius": 10
+    },
+    "P-cards-new-phone.dc.html": {
+      "page": "proposed",
+      "y": 21440,
+      "is_interactive": true,
+      "x": 0,
+      "w": 402,
+      "h": 874,
+      "radius": 36,
+      "title": "Now (live): iPhone Add Holding"
+    },
+    "P-cards-new.dc.html": {
+      "page": "proposed",
+      "y": 21440,
+      "is_interactive": true,
+      "x": 1446,
+      "w": 1440,
+      "h": 900,
+      "radius": 10,
+      "title": "Now (live): desktop Add Holding"
+    },
+    "P-hf-usd-phone.dc.html": {
+      "page": "proposed",
+      "is_interactive": true,
+      "x": 482,
+      "y": 21440,
+      "w": 402,
+      "h": 874,
+      "title": "After (built, live): iPhone Add Holding, US symbol found",
+      "radius": 36
+    },
+    "P-hf-myr-phone.dc.html": {
+      "page": "proposed",
+      "is_interactive": true,
+      "x": 964,
+      "y": 21440,
+      "w": 402,
+      "h": 874,
+      "title": "After (built, live): iPhone Add Holding, Bursa symbol found",
+      "radius": 36
+    },
+    "P-hf.dc.html": {
+      "page": "proposed",
+      "is_interactive": true,
+      "x": 2966,
+      "y": 21440,
+      "w": 1440,
+      "h": 900,
+      "title": "After (proposed): desktop Add Holding",
+      "radius": 10
+    },
+    "Investments-new-phone.dc.html": {
+      "x": 3522,
+      "y": 5280,
+      "w": 402,
+      "h": 874,
+      "title": "iPhone: Add holding (full-screen page)",
+      "is_interactive": true,
+      "radius": 36
+    },
+    "Investments-deposits-phone.dc.html": {
+      "x": 4004,
+      "y": 5280,
+      "w": 402,
+      "h": 874,
+      "title": "iPhone: Investments, Deposits tab",
+      "is_interactive": true,
+      "radius": 36
+    },
+    "Investments-alloc-phone.dc.html": {
+      "x": 4486,
+      "y": 5280,
+      "w": 402,
+      "h": 874,
+      "title": "iPhone: Investments, Allocation tab",
+      "is_interactive": true,
+      "radius": 36
+    },
+    "Investments-deposits.dc.html": {
+      "x": 4968,
+      "y": 5280,
+      "w": 1440,
+      "h": 900,
+      "title": "Desktop: Investments, Deposits tab",
+      "is_interactive": true,
+      "radius": 10
+    },
+    "Investments-alloc.dc.html": {
+      "x": 6488,
+      "y": 5280,
+      "w": 1440,
+      "h": 900,
+      "title": "Desktop: Investments, Allocation tab",
+      "is_interactive": true,
+      "radius": 10
+    },
+    "P-privacy-now-phone.dc.html": {
+      "page": "proposed",
+      "x": 0,
+      "y": 22940,
+      "w": 402,
+      "h": 874,
+      "title": "Before (old): iPhone Dashboard, amounts always shown",
+      "is_interactive": true,
+      "radius": 36
+    },
+    "P-privacy-hidden-phone.dc.html": {
+      "page": "proposed",
+      "x": 482,
+      "y": 22940,
+      "w": 402,
+      "h": 874,
+      "title": "After (built, live): iPhone Dashboard, amounts hidden (tap the eye)",
+      "is_interactive": true,
+      "radius": 36
+    },
+    "P-privacy-shown-phone.dc.html": {
+      "page": "proposed",
+      "x": 964,
+      "y": 22940,
+      "w": 402,
+      "h": 874,
+      "title": "After (built, live): iPhone Dashboard, eye tapped, amounts shown",
+      "is_interactive": true,
+      "radius": 36
+    },
+    "P-privacy-tx-phone.dc.html": {
+      "page": "proposed",
+      "x": 1446,
+      "y": 22940,
+      "w": 402,
+      "h": 874,
+      "title": "After (built, live): iPhone Transactions, amounts hidden",
+      "is_interactive": true,
+      "radius": 36
+    },
+    "P-privacy-more-phone.dc.html": {
+      "page": "proposed",
+      "x": 1928,
+      "y": 22940,
+      "w": 402,
+      "h": 874,
+      "title": "After (built, live): iPhone More sheet, Privacy switches",
+      "is_interactive": true,
+      "radius": 36
+    },
+    "P-privacy-desk.dc.html": {
+      "page": "proposed",
+      "x": 2410,
+      "y": 22940,
+      "w": 1440,
+      "h": 900,
+      "title": "After (built, live): desktop Dashboard, amounts hidden",
+      "is_interactive": true,
+      "radius": 10
+    },
+    "P-privacy-settings.dc.html": {
+      "page": "proposed",
+      "x": 3930,
+      "y": 22940,
+      "w": 1440,
+      "h": 900,
+      "title": "After (built, live): desktop Privacy settings (sidebar, Privacy)",
+      "is_interactive": true,
+      "radius": 10
+    },
+    "Privacy-phone.dc.html": {
+      "x": 0,
+      "y": 11880,
+      "w": 402,
+      "h": 874,
+      "title": "iPhone: Dashboard, amounts hidden (how the app opens; tap the eye)",
+      "is_interactive": true,
+      "radius": 36
+    },
+    "Privacy-desktop.dc.html": {
+      "x": 482,
+      "y": 11880,
+      "w": 1440,
+      "h": 900,
+      "title": "Desktop: Dashboard, amounts hidden (how the app opens)",
+      "is_interactive": true,
+      "radius": 10
+    },
+    "Privacy-settings.dc.html": {
+      "x": 2002,
+      "y": 11880,
+      "w": 1440,
+      "h": 900,
+      "title": "Desktop: Privacy settings (sidebar, Privacy)",
+      "is_interactive": true,
+      "radius": 10
+    },
+    "P-pills-now-phone.dc.html": {
+      "page": "proposed",
+      "x": 0,
+      "y": 24440,
+      "w": 402,
+      "h": 874,
+      "title": "Now (live): iPhone Dashboard, amounts shown",
+      "is_interactive": true,
+      "radius": 10
+    },
+    "P-pills-after-phone.dc.html": {
+      "page": "proposed",
+      "x": 482,
+      "y": 24440,
+      "w": 402,
+      "h": 874,
+      "title": "After (built, live): iPhone Dashboard, smaller pill numbers",
+      "is_interactive": true,
+      "radius": 10
+    },
+    "P-pills-now-hidden-phone.dc.html": {
+      "page": "proposed",
+      "x": 964,
+      "y": 24440,
+      "w": 402,
+      "h": 874,
+      "title": "Now (live): iPhone Dashboard, amounts hidden",
+      "is_interactive": true,
+      "radius": 10
+    },
+    "P-pills-after-hidden-phone.dc.html": {
+      "page": "proposed",
+      "x": 1446,
+      "y": 24440,
+      "w": 402,
+      "h": 874,
+      "title": "After (built, live): iPhone Dashboard, amounts hidden, DSR hidden",
+      "is_interactive": true,
+      "radius": 10
+    },
+    "P-pills-after-alloc-phone.dc.html": {
+      "page": "proposed",
+      "x": 1928,
+      "y": 24440,
+      "w": 402,
+      "h": 874,
+      "title": "After (built, live): iPhone Allocation tab, amounts hidden, DSR hidden",
+      "is_interactive": true,
+      "radius": 10
+    },
+    "P-pills-after-desk.dc.html": {
+      "page": "proposed",
+      "x": 2410,
+      "y": 24440,
+      "w": 1440,
+      "h": 900,
+      "title": "After (built, live): desktop Dashboard, amounts hidden, DSR hidden",
+      "is_interactive": true,
+      "radius": 10
+    },
+    "P-pills-six-phone.dc.html": {
+      "page": "proposed",
+      "x": 4470,
+      "y": 24440,
+      "w": 402,
+      "h": 874,
+      "title": "After (built, live): iPhone Dashboard, six-figure yearly gain",
+      "is_interactive": true,
+      "radius": 10
+    },
+    "P-pills-seven-phone.dc.html": {
+      "page": "proposed",
+      "x": 4952,
+      "y": 24440,
+      "w": 402,
+      "h": 874,
+      "title": "After (built, live): iPhone Dashboard, seven-figure yearly gain",
+      "is_interactive": true,
+      "radius": 10
+    },
+    "P-pills-six-fit-phone.dc.html": {
+      "page": "proposed",
+      "x": 5434,
+      "y": 24440,
+      "w": 402,
+      "h": 874,
+      "title": "Option: iPhone Dashboard, six-figure yearly gain, shrink to fit",
+      "is_interactive": true,
+      "radius": 10
+    },
+    "P-pills-seven-fit-phone.dc.html": {
+      "page": "proposed",
+      "x": 5916,
+      "y": 24440,
+      "w": 402,
+      "h": 874,
+      "title": "Option: iPhone Dashboard, seven-figure yearly gain, shrink to fit",
+      "is_interactive": true,
+      "radius": 10
+    },
+    "P-skel-dash-before-phone.dc.html": {
+      "h": 874,
+      "is_interactive": true,
+      "page": "proposed",
+      "radius": 36,
+      "title": "Before (live): iPhone Dashboard while loading",
+      "w": 402,
+      "x": 0,
+      "y": 25940
+    },
+    "P-skel-dash-after-phone.dc.html": {
+      "h": 874,
+      "is_interactive": true,
+      "page": "proposed",
+      "radius": 36,
+      "title": "After (approved): iPhone Dashboard while loading",
+      "w": 402,
+      "x": 482,
+      "y": 25940
+    },
+    "P-skel-tx-before-phone.dc.html": {
+      "h": 874,
+      "is_interactive": true,
+      "page": "proposed",
+      "radius": 36,
+      "title": "Before (live): iPhone Transactions while loading",
+      "w": 402,
+      "x": 964,
+      "y": 25940
+    },
+    "P-skel-tx-after-phone.dc.html": {
+      "h": 874,
+      "is_interactive": true,
+      "page": "proposed",
+      "radius": 36,
+      "title": "After (approved): iPhone Transactions while loading",
+      "w": 402,
+      "x": 1446,
+      "y": 25940
+    },
+    "P-skel-dash-before.dc.html": {
+      "h": 900,
+      "is_interactive": true,
+      "page": "proposed",
+      "radius": 10,
+      "title": "Before (live): desktop Dashboard while loading",
+      "w": 1440,
+      "x": 0,
+      "y": 26934
+    },
+    "P-skel-dash-after.dc.html": {
+      "h": 900,
+      "is_interactive": true,
+      "page": "proposed",
+      "radius": 10,
+      "title": "After (approved): desktop Dashboard while loading",
+      "w": 1440,
+      "x": 1520,
+      "y": 26934
+    },
+    "P-skel-tx-before.dc.html": {
+      "h": 900,
+      "is_interactive": true,
+      "page": "proposed",
+      "radius": 10,
+      "title": "Before (live): desktop Transactions while loading",
+      "w": 1440,
+      "x": 3040,
+      "y": 26934
+    },
+    "P-skel-tx-after.dc.html": {
+      "h": 900,
+      "is_interactive": true,
+      "page": "proposed",
+      "radius": 10,
+      "title": "After (approved): desktop Transactions while loading",
+      "w": 1440,
+      "x": 4560,
+      "y": 26934
+    },
+    "Loading-dash-phone.dc.html": {
+      "h": 874,
+      "is_interactive": true,
+      "radius": 36,
+      "title": "iPhone: Dashboard, loading",
+      "w": 402,
+      "x": 0,
+      "y": 13200
+    },
+    "Loading-tx-phone.dc.html": {
+      "h": 874,
+      "is_interactive": true,
+      "radius": 36,
+      "title": "iPhone: Transactions, loading",
+      "w": 402,
+      "x": 482,
+      "y": 13200
+    },
+    "Loading-dash.dc.html": {
+      "h": 900,
+      "is_interactive": true,
+      "radius": 10,
+      "title": "Desktop: Dashboard, loading",
+      "w": 1440,
+      "x": 964,
+      "y": 13200
+    },
+    "Loading-tx.dc.html": {
+      "h": 900,
+      "is_interactive": true,
+      "radius": 10,
+      "title": "Desktop: Transactions, loading",
+      "w": 1440,
+      "x": 2484,
+      "y": 13200
+    },
+    "P-boot-before-phone.dc.html": {
+      "h": 874,
+      "is_interactive": true,
+      "page": "proposed",
+      "radius": 36,
+      "title": "Before (live): iPhone, opening the app",
+      "w": 402,
+      "x": 0,
+      "y": 28434
+    },
+    "P-boot-after-phone.dc.html": {
+      "h": 874,
+      "is_interactive": true,
+      "page": "proposed",
+      "radius": 36,
+      "title": "After (approved): iPhone, opening the app",
+      "w": 402,
+      "x": 482,
+      "y": 28434
+    },
+    "P-boot-before.dc.html": {
+      "h": 900,
+      "is_interactive": true,
+      "page": "proposed",
+      "radius": 10,
+      "title": "Before (live): desktop, opening the app",
+      "w": 1440,
+      "x": 0,
+      "y": 29428
+    },
+    "P-boot-after.dc.html": {
+      "h": 900,
+      "is_interactive": true,
+      "page": "proposed",
+      "radius": 10,
+      "title": "After (approved): desktop, opening the app",
+      "w": 1440,
+      "x": 1520,
+      "y": 29428
     }
   },
   "createdOnFiles": {
@@ -825,11 +1576,28 @@
     "pt-bar",
     "pn-bar",
     "pt-size",
-    "pn-size"
+    "pn-size",
+    "pt-ret",
+    "pn-ret",
+    "t-ret",
+    "pt-flow",
+    "pn-flow",
+    "pt-cards",
+    "pn-cards",
+    "pt-hf",
+    "pn-hf",
+    "pt-priv",
+    "pn-priv",
+    "t-priv",
+    "pt-pills",
+    "pn-pills",
+    "pt-skel",
+    "pn-skel",
+    "t-load",
+    "pt-boot",
+    "pn-boot"
   ],
   "notes": {
-    "pt-size": {"page": "proposed", "x": 0, "y": 14340, "text": "9 · iPhone 17: new and delete with the fix", "kind": "title1", "maxW": 884},
-    "pn-size": {"page": "proposed", "x": 964, "y": 14640, "w": 400, "fill": "orange", "text": "The approved fix from row 8 on iPhone 17 (402 × 874), as new transaction then delete (24 Nov 2026). Not built yet.\n\nThe form stops at the top of the bottom bar, Cancel and Add Transaction sit right above it, and only the category grid scrolls.\n\nDelete: the sheet slides up over the whole screen, bar included, with Delete and Cancel full width.\n\nTablets and desktop (768 px wide and up) use the centred dialog, which this change doesn't touch."},
     "n-design": {
       "fill": "orange",
       "text": "This page is the live app as it is today. Changes proposed for it, each drawn as Before and After side by side, are on the \"Proposed changes\" page (page menu, top left).",
@@ -847,7 +1615,7 @@
     "pn-bar": {
       "fill": "orange",
       "page": "proposed",
-      "text": "Approved 24 Nov 2026, not built yet. The Design page's phone form boards (new, amount keypad, delete) now draw this look; the Before board here keeps the live one. Seen on the phone (live): the bottom bar shows under the form, and Cancel / Add Transaction run into it; an empty strip sits between the categories and the buttons; and dragging on the button row moves the page.\n\nBefore: the live form with the bar drawn on top, as on the phone.\n\nAfter:\n• The form stops at the top of the bottom bar. The bar stays on screen and still works.\n• The buttons sit right above the bar, with no line over them. The category grid runs down to the button row: 12 px from the last row to the buttons, instead of about 40.\n• Only the category grid scrolls. The title, the fields and the button row never move; dragging on them does nothing.\n\nThe edit board shows the same footer with Delete, Cancel and Save Changes.",
+      "text": "Built and live since 24 Nov 2026 (PR 30, commit bcaa9a6). The Design page's phone form boards (new, amount keypad, delete) now draw this look; the Before board here keeps the live one. Seen on the phone (live): the bottom bar shows under the form, and Cancel / Add Transaction run into it; an empty strip sits between the categories and the buttons; and dragging on the button row moves the page.\n\nBefore: the live form with the bar drawn on top, as on the phone.\n\nAfter:\n• The form stops at the top of the bottom bar. The bar stays on screen and still works.\n• The buttons sit right above the bar, with no line over them. The category grid runs down to the button row: 12 px from the last row to the buttons, instead of about 40.\n• Only the category grid scrolls. The title, the fields and the button row never move; dragging on them does nothing.\n\nThe edit board shows the same footer with Delete, Cancel and Save Changes.",
       "w": 400,
       "x": 1446,
       "y": 13340
@@ -876,10 +1644,18 @@
       "x": 4004,
       "y": 0
     },
+    "pn-flow": {
+      "fill": "orange",
+      "page": "proposed",
+      "text": "Built and live since 30 Nov 2026 (PR 33, commit 97659d2). The Design page's Investments row now draws it; the Before, Now and Option A boards here keep the old look. Track how much money you put into investing and take out. Sample numbers. Tap the boards: the tabs, the pencils, Deposit and Withdraw all work.\n\nPicked 30 Nov 2026: option B, with tabs so the page isn't cramped, plus Cash at broker.\n\nOption B, two tabs like Transactions' List | Insights: Holdings | Deposits under the title.\n• Holdings: the holdings page (its cards are redrawn in row 12).\n• Deposits: Net deposited (money in minus money out), then Deposited, Withdrawn, Cash at broker and Profit on what you put in, with the sum written out under it. Deposit and Withdraw buttons, then the full history, newest first.\n• Cash at broker: money in your broker accounts that isn't in any holding (a deposit not invested yet, dividends paid as cash). You type it from your broker app, with an As Of date; the pencil opens the form. Without it that cash would look like a loss.\n• Profit on what you put in = holdings value + cash at broker − net deposited. Here RM 77,222.82 + RM 2,114.55 − RM 60,000.00 = + RM 19,337.37. It's in RM on both sides, so it counts currency moves and fees too.\n• Deposit or Withdraw opens one short form: type, amount, date, optional note. The totals add up by themselves.\n• On phone the + button opens a deposit while you're on the Deposits tab. On desktop the tabs sit above the left column, and Add Holding shows only on Holdings.\n• Needs one small new table (date, deposit or withdraw, amount, note) and the cash amount with its date.\n\nNot wanted: a \"Total paid in RM\" field on each holding.\n\nOption A (not picked): you type Total Deposited and Total Withdrawn yourself, in a panel on the one page. No history.\n\nAll in RM, for the whole portfolio (not per holding), and it doesn't touch your bank account balances.",
+      "w": 460,
+      "x": 6414,
+      "y": 18440
+    },
     "pn-form": {
       "fill": "orange",
       "page": "proposed",
-      "text": "Approved 23 Nov 2026, not built yet. The Design page now draws this form on every board that opens it (new, amount keypad, edit, delete); the Before boards here keep the old one.\n\nOrder: Account | Amount on one row, then Date, Note, Category.\n\nDate (option E from the options board): one full-width field that names the day in words (\"Today, 23 Nov\"). A pill inside swaps to Yesterday in one tap (and back to Today); tapping the field opens the calendar.\n\nCategory: every category on show as a round icon with its name underneath, one tap to pick, instead of a dropdown; the picked one gets a green ring. 4 a row on phone, 6 on desktop.\n\nRows, top to bottom: expense, income, transfer. Income shows the income categories. A transfer has no category (live asks for one): it keeps the live Transfer To field under Account | Amount, then Date and Note.\n\nNo page scroll: Type, Account | Amount, Date and Note stay put and Cancel / Add stay pinned at the bottom; only the category grid scrolls, inside the space left between them (on a shorter phone, or with the keypad open). On phone the form covers the bottom bar.\n\nTry it: the After boards (and the Design page boards) are interactive (tap a tile, Yesterday, the tabs).",
+      "text": "Built and live since 24 Nov 2026 (PR 29, commit de0a19c). The Design page now draws this form on every board that opens it (new, amount keypad, edit, delete); the Before boards here keep the old one.\n\nOrder: Account | Amount on one row, then Date, Note, Category.\n\nDate (option E from the options board): one full-width field that names the day in words (\"Today, 23 Nov\"). A pill inside swaps to Yesterday in one tap (and back to Today); tapping the field opens the calendar.\n\nCategory: every category on show as a round icon with its name underneath, one tap to pick, instead of a dropdown; the picked one gets a green ring. 4 a row on phone, 6 on desktop.\n\nRows, top to bottom: expense, income, transfer. Income shows the income categories. A transfer has no category (live asks for one): it keeps the live Transfer To field under Account | Amount, then Date and Note.\n\nNo page scroll: Type, Account | Amount, Date and Note stay put and Cancel / Add stay pinned at the bottom; only the category grid scrolls, inside the space left between them (on a shorter phone, or with the keypad open). On phone the form covers the bottom bar.\n\nTry it: the After boards (and the Design page boards) are interactive (tap a tile, Yesterday, the tabs).",
       "w": 400,
       "x": 4004,
       "y": 7580
@@ -903,10 +1679,26 @@
     "pn-picker": {
       "fill": "orange",
       "page": "proposed",
-      "text": "Approved 23 Nov 2026, not built yet. The Design page now draws this form wherever a category is added or edited; the Before boards here keep the old one.\n\nThe \"Icon (optional)\" text box, where you had to guess a word the app knows, becomes a picker: tap the emoji you want.\n\nSuggested: about 100 Fluent Flat emoji chosen for a family budget in Malaysia, in groups (Food & drink, Transport, Home & bills, Family, Pets, Health & care, Shopping, Leisure & hobbies, Travel, Giving & occasions, Money & work, Finance & admin, Other). The chips on top filter to one group.\n\nSearch covers the whole Fluent set (1,595 emoji), so any category you make later can have its emoji without a code change. Tap the search field on the After boards to see a sample search for \"pet\".\n\nNo Color field: the app gives each new category its colour (see the Insights boards below). The form is Name, Type, then the picker.\n\nThe picked emoji shows inside the Name field and gets a green ring, as on the transaction form. Only the emoji grid scrolls; on phone the form becomes a full-screen page (like the transaction form) instead of a bottom sheet, so the grid has room. No scrollbars.\n\nThe car and the black cat are the app's own recoloured ones. Not built yet; the app needs the emoji files and stores the picked emoji's name in the icon column.",
+      "text": "Built and live since 24 Nov 2026 (PR 29, commit de0a19c). The Design page now draws this form wherever a category is added or edited; the Before boards here keep the old one.\n\nThe \"Icon (optional)\" text box, where you had to guess a word the app knows, becomes a picker: tap the emoji you want.\n\nSuggested: about 100 Fluent Flat emoji chosen for a family budget in Malaysia, in groups (Food & drink, Transport, Home & bills, Family, Pets, Health & care, Shopping, Leisure & hobbies, Travel, Giving & occasions, Money & work, Finance & admin, Other). The chips on top filter to one group.\n\nSearch covers the whole Fluent set (1,595 emoji), so any category you make later can have its emoji without a code change. Tap the search field on the After boards to see a sample search for \"pet\".\n\nNo Color field: the app gives each new category its colour (see the Insights boards below). The form is Name, Type, then the picker.\n\nThe picked emoji shows inside the Name field and gets a green ring, as on the transaction form. Only the emoji grid scrolls; on phone the form becomes a full-screen page (like the transaction form) instead of a bottom sheet, so the grid has room. No scrollbars.\n\nThe car and the black cat are the app's own recoloured ones. Not built yet; the app needs the emoji files and stores the picked emoji's name in the icon column.",
       "w": 400,
       "x": 4486,
       "y": 11040
+    },
+    "pn-ret": {
+      "fill": "orange",
+      "page": "proposed",
+      "text": "Built and live since 26 Nov 2026 (PR 32, commit 7ee7533). The Design page draws it in its own Retirement row, and every Design board's sidebar and More sheet show Retirement. Sample numbers.\n\nA Retirement page for accounts with type Retirement (EPF/KWSP, PRS), laid out like Loans. Every account keeps its 🏖️ emoji.\n\nLeft: total savings with the latest EPF dividend; what goes in each month (your 11%, employer's 12% or 13%, PRS top-ups); 5-year dividend average and years to 55. On phone these sit under the account cards.\n\nEach account card: balance with the date you last updated it, what goes in each month, and the projected balance at 55 and 60 with a range under each.\n• Updating the balance: the form opens on \"Balance from the KWSP app\". You type Persaraan, Sejahtera and Fleksibel, and their total is saved as the account's balance (the Dashboard shows the same figure) with the As Of date. A PRS form has one Balance field instead. The Dashboard's own Balance field still works. Nothing changes the balance by itself, so the date shows when it's getting old.\n• EPF: the three accounts as one bar. Persaraan (locked until 55), Sejahtera (housing, education, health), Fleksibel (withdraw any time). Never entered: the page splits the Dashboard balance 75 / 15 / 10 and says it is an estimate.\n• Projection, worked out from your own numbers, nothing typed: the balance from your age now to 60, with 55 marked. The line uses the average of the years in Dividends, so adding a new year updates it. The shaded band runs from your worst year to your best. In the form you can pick your own rate instead; the band stays.\n• Contributing now (switch in the form): off while you're not working. \"Each month\" shows RM 0.00 with a Paused tag, and the projection grows from dividends only. Months already missed are in your real balance, so they need nothing. Turn it back on with the new salary when you start work again.\n• Dividends: one row per year with the rate and the amount credited. A year without one shows \"Not entered\" and is left out of the average. Adding a year doesn't change the balance: your next KWSP update already includes it.\n• Edit (pencil): balance from the KWSP app first, then Contributing now, salary and both percentages, the dividend for the projection, and last scheme and date of birth (rarely change).\n• Form buttons: on phone, Cancel and Save Changes sit right under the last field. They only stick to the bottom (above the bottom bar) when the form is taller than the screen and the fields scroll.\n\nNavigation: Retirement right below Investments in the sidebar, and in the More sheet on phone. Both use a line icon (shield).\n\nSecond row: the same page and form with Contributing now off.\n\nNot in this version: posting each month's contribution to the balance by itself. You still update the balance as you do today.",
+      "w": 520,
+      "x": 6488,
+      "y": 15940
+    },
+    "pn-size": {
+      "fill": "orange",
+      "page": "proposed",
+      "text": "The approved fix from row 8 on iPhone 17 (402 × 874), as new transaction then delete. Built and live since 24 Nov 2026 (PR 30).\n\nThe form stops at the top of the bottom bar, Cancel and Add Transaction sit right above it, and only the category grid scrolls.\n\nDelete: the sheet slides up over the whole screen, bar included, with Delete and Cancel full width.\n\nTablets and desktop (768 px wide and up) use the centred dialog, which this change doesn't touch.",
+      "w": 400,
+      "x": 964,
+      "y": 14640
     },
     "pn-skip": {
       "fill": "gray",
@@ -960,6 +1752,15 @@
       "x": 0,
       "y": -300
     },
+    "pt-flow": {
+      "kind": "title1",
+      "maxW": 6874,
+      "page": "proposed",
+      "text": "11 · Investments: deposits and withdrawals",
+      "w": 240,
+      "x": 0,
+      "y": 18140
+    },
     "pt-form": {
       "kind": "title1",
       "maxW": 4404,
@@ -986,6 +1787,24 @@
       "w": 240,
       "x": 0,
       "y": 10740
+    },
+    "pt-ret": {
+      "kind": "title1",
+      "maxW": 6408,
+      "page": "proposed",
+      "text": "10 · Retirement page",
+      "w": 240,
+      "x": 0,
+      "y": 15640
+    },
+    "pt-size": {
+      "kind": "title1",
+      "maxW": 884,
+      "page": "proposed",
+      "text": "9 · iPhone 17: new and delete with the fix",
+      "w": 240,
+      "x": 0,
+      "y": 14340
     },
     "pt-tx": {
       "kind": "title1",
@@ -1030,7 +1849,7 @@
     },
     "t-inv": {
       "kind": "title1",
-      "maxW": 3442,
+      "maxW": 7928,
       "text": "Investments",
       "w": 240,
       "x": 0,
@@ -1043,6 +1862,14 @@
       "w": 240,
       "x": 0,
       "y": 6300
+    },
+    "t-ret": {
+      "kind": "title1",
+      "maxW": 4406,
+      "text": "Retirement",
+      "w": 240,
+      "x": 0,
+      "y": 10260
     },
     "t-signin": {
       "kind": "title1",
@@ -1059,6 +1886,128 @@
       "w": 240,
       "x": 0,
       "y": 1020
+    },
+    "pt-cards": {
+      "page": "proposed",
+      "x": 0,
+      "y": 19640,
+      "kind": "title1",
+      "maxW": 6466,
+      "text": "12 · Investments: holding cards and an Allocation tab",
+      "w": 240
+    },
+    "pn-cards": {
+      "page": "proposed",
+      "x": 6006,
+      "y": 19940,
+      "w": 460,
+      "fill": "orange",
+      "text": "Built and live since 30 Nov 2026 (PR 33, commit 97659d2). The Design page's Investments row now draws it; the Before, Now and Option A boards here keep the old look. Builds on row 11's tabs. Sample numbers.\n\nTabs become Holdings | Deposits | Allocation.\n\nHoldings tab, each card:\n• Before, the symbol showed twice: in the coloured circle (cut to 3 letters, so MAYBANK read MAY) and again as the title. Now it shows once, in full, as a coloured tag, then type · currency · units. The full name is the title.\n• Right: what it's worth in its own currency, and for USD holdings what that is in RM today.\n• Price, Today (the day's move), Avg cost, Cost, Gain / Loss and Return. 6 across on desktop, 3 × 2 on phone. Bursa holdings get their price and Today from TradingView too, so the price box on the card goes.\n• Share of the portfolio with its bar, and when the price is from (\"Price at US close, 28 Nov\", \"Price you set, 27 Nov\").\n• Tapping a card still opens Edit Holding.\n• On phone: Total portfolio value, then the cards, then Invested cost and Best / Worst performer. On desktop those two panels stay on the left.\n\nAllocation tab: three donuts, each with a list of name, share and RM value. Side by side on desktop, one under another on phone.\n• By holding: the chart that was on the page (VGT, BTC, MAYBANK, NVDA).\n• By type: ETF, Stock, Crypto (from each holding's Type).\n• By currency: USD and MYR, all in RM, with today's rate under it and a line on what it means: the USD part loses ringgit value if the dollar falls, even when prices don't move.\n\nToday comes free with the price the app already fetches from Finnhub (it returns the day's change with it), so it only needs saving."
+    },
+    "pt-hf": {
+      "page": "proposed",
+      "x": 0,
+      "y": 21140,
+      "kind": "title1",
+      "maxW": 4946,
+      "text": "13 · Investments: Add Holding form",
+      "w": 240
+    },
+    "pn-hf": {
+      "page": "proposed",
+      "x": 4486,
+      "y": 21440,
+      "w": 460,
+      "fill": "orange",
+      "text": "Built and live since 30 Nov 2026 (PR 33, commit 97659d2). The Design page's Investments row now draws it; the Before, Now and Option A boards here keep the old look. Drawn over row 12's new cards. Sample numbers. On the After boards, tap USD or MYR under Currency to switch between a US and a Bursa holding.\n\nWhere prices come from (decided 30 Nov 2026):\n• US stocks and ETFs: Finnhub, as today (official free plan, needs the key on Vercel).\n• Crypto: Finnhub too, saved with its exchange pair, e.g. BINANCE:BTCUSDT (USD 60,234). Plain \"BTC\" is a US-listed fund on Finnhub (USD 26.46), so the look-up must pick the pair.\n• Bursa: TradingView's free screener, by short name (MYX:MAYBANK, MYX:SPSETIA). No key, the app calls it directly, about 15 min behind. It's unofficial: if it stops working, Bursa prices stay at the last one and you can type one; US and crypto are unaffected.\n• Anything not found: you type the price.\n\n• Phone: a full-screen page that stops above the bottom bar, like the transaction, retirement and deposit forms (live: a sheet from the bottom). Cancel and Add Holding sit right under the last field.\n• Symbol look-up (US only): type VGT and a green box shows what Finnhub found, its name, type and today's price. Name, Type and Currency fill in by themselves. Finnhub's free plan has the search and the price.\n• Bursa symbols are looked up too, on TradingView: type \"maybank\" (or \"setia\" for SP Setia) and pick the match. It shows the name, the short name it saves (MAYBANK, SPSETIA), the stock code (1155, 8664) and today's price. Search by name or short name; the 4-digit code alone doesn't find it.\n• Not found (another exchange, a typo): a line says so, you type the name, and a Current Price field appears.\n• Currency and Type are one-tap buttons instead of dropdowns. Mutual Fund is shortened to Fund.\n• Units (was Quantity) | Avg Cost Price on one row.\n• A box at the bottom shows Cost, with the RM amount for USD, and Worth now with the gain or loss, so you can check the numbers before saving.\n• No Color field: the app gives each holding the next colour from its set, as approved for categories.\n\nEdit Holding (tapping a card) would get the same layout, filled in, with Delete."
+    },
+    "pt-priv": {
+      "page": "proposed",
+      "x": 0,
+      "y": 22640,
+      "kind": "title1",
+      "maxW": 5910,
+      "w": 240,
+      "text": "14 · Privacy: hide amounts"
+    },
+    "pn-priv": {
+      "page": "proposed",
+      "x": 5450,
+      "y": 22940,
+      "w": 460,
+      "fill": "orange",
+      "text": "Built and live since 1 Dec 2026 (PR 36, commit e61ddf3). The Design page now has its own Privacy row (amounts hidden on phone and desktop, and the Privacy dialog) and draws the eye at the top of every page (amounts shown), the Privacy item above Sign Out in the desktop sidebar and the Privacy switches in the phone More sheet; the Before board here keeps the old look. Sample numbers.\n\nAn eye button sits at the top right of every page (next to Search on Transactions, next to Add on desktop). Tap it and every RM amount becomes \"RM ••••\" and every unit count \"•••• units\" (units added 1 Dec 2026): balances, totals, transaction rows, budgets, loans, investments, retirement, chart labels. Tap again to show them. Try it on the After boards.\n\nStays visible: signs and colours (in or out), percentages, progress bars, names. The amount you type in a form stays visible.\n\nOne switch for the whole app, saved on each device. Two settings, both on by default:\n• Hide amounts when the app opens\n• Hide again when I leave the app (switching apps or locking the phone)\nPhone: in the More sheet under Privacy. Desktop: a Privacy item above Sign Out in the sidebar.\n\nDisplay only: nothing changes in the database. Every other page (Budgets, Investments, Loans, Instalments, Recurring, Retirement) gets the same eye."
+    },
+    "t-priv": {
+      "x": 0,
+      "y": 11580,
+      "kind": "title1",
+      "maxW": 3442,
+      "w": 240,
+      "text": "Privacy (hide amounts)"
+    },
+    "pt-pills": {
+      "page": "proposed",
+      "x": 0,
+      "y": 24140,
+      "kind": "title1",
+      "maxW": 6318,
+      "w": 240,
+      "text": "15 · Dashboard: pill numbers, debt service ratio hidden"
+    },
+    "pn-pills": {
+      "page": "proposed",
+      "x": 3930,
+      "y": 24440,
+      "w": 460,
+      "fill": "orange",
+      "text": "Built and live since 1 Dec 2026 (PR 38, commit 70072f9). The Design page's Dashboard boards now draw it; the Now boards here, and the two boards where the yearly gain runs over, keep the old look. Sample numbers.\n\nThe four pills under Net worth (Income, Expenses, Yearly gain, Debt service ratio):\n• Numbers 19px, was 22px.\n• Each number stays on one line. On phone, Yearly gain \"+ RM 41,280.00\" used to break onto a second line (compare the first two boards).\n• Shrink to fit: when a number is too wide for its pill, all four step down together, 1px at a time, to 14px at most, so they stay the same size. Six-figure gain: 18px. Seven-figure: 16px. The app measures the real text, so it follows the phone's font. Compare the last four boards.\n\nWith amounts hidden (the eye):\n• The Debt service ratio pill reads •••• instead of 37%.\n• It can't be tapped, so the Net monthly income box doesn't open. Tap the eye to show amounts and it works again.\n• On the Allocation tab, the DSR donut centre and the percentages beside Debt obligations and Free income read •••• too, since they give the ratio away. The ring itself still shows the split.\n\nOther percentages (asset allocation, investment returns) stay visible, as approved in row 14."
+    },
+    "n-layout": {
+      "x": 4002,
+      "y": 0,
+      "w": 440,
+      "fill": "blue",
+      "text": "Two layout fixes, built 1 Dec 2026 (PR 37, branch fix/title-gap, not merged yet).\n\nSame gap under every title. The title row used to grow to fit whatever sat beside the title, so a page with a taller button had more space under its title. On phone the row is now exactly the title's height (33 px): the 44 px eye and the 40 px search or refresh hang over it, and every page has 20 px under the title. On desktop the row is at least 44 px, so Categories (no eye) lines up with the rest at 22.5 px. Every board draws it.\n\nNo blur at the top of the home-screen app. On iOS 26 an app added to the Home Screen gets a system blur about 40 pt down from the top (the Liquid Glass scroll edge effect), which softened the page title. Nothing turns it off, but WebKit skips it when a full-width fixed bar at the top edge is one solid colour. The app now draws a 6 px bar in the page colour there, in the home-screen app only. It can't be seen, so no board draws it. Keep it when changing the top of the page."
+    },
+    "pt-skel": {
+      "page": "proposed",
+      "x": 0,
+      "y": 25640,
+      "text": "16 · Loading: page skeletons instead of the spinner",
+      "kind": "title1",
+      "maxW": 6000
+    },
+    "pn-skel": {
+      "page": "proposed",
+      "x": 1928,
+      "y": 25940,
+      "w": 460,
+      "fill": "orange",
+      "text": "Approved 1 Dec 2026, being built (branch claude/dashboard-load-performance-4884f8). The Design page has its own Loading row.\n\nBefore (live): while a page loads, Ant Design’s green spinner sits alone near the top; the title, buttons and everything else are hidden until the data comes back.\n\nAfter: the page draws at once. The title, eye, Add button, month picker, tabs, filters and every label are real; only the amounts, the donut and the rows are grey blocks, the same size as what replaces them, with a soft light sweeping across. When the data lands it fades in over about 150 ms and nothing moves.\n\nOnce pages keep their data between visits, this shows only the first time a page opens in a session. Budgets, Categories, Investments, Retirement, Loans, Instalments and Recurring get the same: real title and controls, grey rows for the list.\n\nThe shimmer stops for people who turn on Reduce motion."
+    },
+    "t-load": {
+      "x": 0,
+      "y": 12900,
+      "text": "Loading, and opening the app (approved, built on a branch)",
+      "kind": "title1",
+      "maxW": 3924
+    },
+    "pt-boot": {
+      "page": "proposed",
+      "x": 0,
+      "y": 28134,
+      "text": "17 · Opening the app: no spinner while it checks your sign-in",
+      "kind": "title1",
+      "maxW": 2960
+    },
+    "pn-boot": {
+      "page": "proposed",
+      "x": 964,
+      "y": 28434,
+      "w": 460,
+      "fill": "orange",
+      "text": "Approved 1 Dec 2026, built (branch claude/dashboard-load-performance-4884f8, not merged yet). The Design page's Loading row draws the After look (the same frame shows while the app opens).\n\nBefore (live): every time the app opens it first checks your sign-in. Until that answers, the screen is blank with the green spinner 160 px down: no menu, no bottom bar. If the app was closed for over an hour the check renews your sign-in, about 0.6 s.\n\nAfter: the app draws at once, with the sidebar or bottom bar and the page you open (Transactions here) in its loading look from row 16. The page fills in when the check and its data are done.\n\nSigned out? The same frame shows for that moment, then the sign-in page, as before."
     }
   },
   "order": [
@@ -1089,6 +2038,11 @@
     "Investments.dc.html",
     "Investments-phone.dc.html",
     "Investments-new.dc.html",
+    "Investments-alloc.dc.html",
+    "Investments-deposits.dc.html",
+    "Investments-alloc-phone.dc.html",
+    "Investments-deposits-phone.dc.html",
+    "Investments-new-phone.dc.html",
     "Loans.dc.html",
     "Loans-phone.dc.html",
     "Loans-schedule.dc.html",
@@ -1104,6 +2058,11 @@
     "Instalments-delete.dc.html",
     "Loans-adjust-remove.dc.html",
     "Confirm.dc.html",
+    "Retirement-phone.dc.html",
+    "Retirement-proj-phone.dc.html",
+    "Retirement-edit-phone.dc.html",
+    "Retirement-desktop.dc.html",
+    "Retirement-edit.dc.html",
     "P-delete-before-phone.dc.html",
     "P-delete-after-phone.dc.html",
     "P-delete-before.dc.html",
@@ -1148,7 +2107,72 @@
     "P-bar-after-phone.dc.html",
     "P-bar-after-edit-phone.dc.html",
     "P-size-17-new.dc.html",
-    "P-size-17-delete.dc.html"
+    "P-size-17-delete.dc.html",
+    "P-retirement-phone.dc.html",
+    "P-retirement-proj-phone.dc.html",
+    "P-retirement-edit-phone.dc.html",
+    "P-retirement-more-phone.dc.html",
+    "Retirement.dc.html",
+    "P-retirement-dividends.dc.html",
+    "P-retirement-edit.dc.html",
+    "P-retirement-paused-phone.dc.html",
+    "P-retirement-paused-edit-phone.dc.html",
+    "P-flow-now-phone.dc.html",
+    "P-flow-a-phone.dc.html",
+    "P-flow-a-form-phone.dc.html",
+    "P-flow-b-phone.dc.html",
+    "P-flow-b-dep-phone.dc.html",
+    "P-flow-b-form-phone.dc.html",
+    "P-flow-b-cash-phone.dc.html",
+    "P-flow-a.dc.html",
+    "P-flow-b.dc.html",
+    "P-cards-before-phone.dc.html",
+    "P-cards-after-phone.dc.html",
+    "P-cards-alloc-phone.dc.html",
+    "P-cards-before.dc.html",
+    "P-cards-after.dc.html",
+    "P-cards-alloc.dc.html",
+    "P-cards-new-phone.dc.html",
+    "P-hf-usd-phone.dc.html",
+    "P-hf-myr-phone.dc.html",
+    "P-cards-new.dc.html",
+    "P-hf.dc.html",
+    "P-privacy-now-phone.dc.html",
+    "P-privacy-hidden-phone.dc.html",
+    "P-privacy-shown-phone.dc.html",
+    "P-privacy-tx-phone.dc.html",
+    "P-privacy-more-phone.dc.html",
+    "P-privacy-desk.dc.html",
+    "P-privacy-settings.dc.html",
+    "Privacy-phone.dc.html",
+    "Privacy-desktop.dc.html",
+    "Privacy-settings.dc.html",
+    "P-pills-now-phone.dc.html",
+    "P-pills-after-phone.dc.html",
+    "P-pills-now-hidden-phone.dc.html",
+    "P-pills-after-hidden-phone.dc.html",
+    "P-pills-after-alloc-phone.dc.html",
+    "P-pills-after-desk.dc.html",
+    "P-pills-six-phone.dc.html",
+    "P-pills-seven-phone.dc.html",
+    "P-pills-six-fit-phone.dc.html",
+    "P-pills-seven-fit-phone.dc.html",
+    "P-skel-dash-before-phone.dc.html",
+    "P-skel-dash-after-phone.dc.html",
+    "P-skel-tx-before-phone.dc.html",
+    "P-skel-tx-after-phone.dc.html",
+    "P-skel-dash-before.dc.html",
+    "P-skel-dash-after.dc.html",
+    "P-skel-tx-before.dc.html",
+    "P-skel-tx-after.dc.html",
+    "Loading-dash-phone.dc.html",
+    "Loading-tx-phone.dc.html",
+    "Loading-dash.dc.html",
+    "Loading-tx.dc.html",
+    "P-boot-before-phone.dc.html",
+    "P-boot-after-phone.dc.html",
+    "P-boot-before.dc.html",
+    "P-boot-after.dc.html"
   ],
   "pages": [
     {

@@ -1,34 +1,43 @@
+import { lazy } from "react";
 import { BrowserRouter, Routes, Route, Navigate } from "react-router-dom";
-import { ConfigProvider, theme, Spin, App as AntdApp } from "antd";
+import { ConfigProvider, theme, App as AntdApp } from "antd";
 import { useSession } from "@/lib/auth-client";
+import { hasStoredSession } from "@/lib/supabase";
 import DashboardLayout from "@/components/layouts/DashboardLayout";
 import Login from "@/pages/Login";
-import Dashboard from "@/pages/Dashboard";
-import Transactions from "@/pages/Transactions";
-import Budgets from "@/pages/Budgets";
-import Investments from "@/pages/Investments";
-import Loans from "@/pages/Loans";
-import Retirement from "@/pages/Retirement";
-import Instalments from "@/pages/Instalments";
-import RecurringTransactions from "@/pages/RecurringTransactions";
-import Categories from "@/pages/Categories";
+import { PAGES } from "@/lib/prefetch";
 import { ConfirmDeleteProvider } from "@/components/common/ConfirmDelete";
+
+// Each page is its own file, downloaded the first time it opens (or earlier,
+// in the background: lib/prefetch.ts), so opening the app downloads less.
+const Dashboard = lazy(PAGES["/dashboard"].code);
+const Transactions = lazy(PAGES["/transactions"].code);
+const Budgets = lazy(PAGES["/budgets"].code);
+const Investments = lazy(PAGES["/investments"].code);
+const Loans = lazy(PAGES["/loans"].code);
+const Retirement = lazy(PAGES["/retirement"].code);
+const Instalments = lazy(PAGES["/instalments"].code);
+const RecurringTransactions = lazy(PAGES["/recurring"].code);
+const Categories = lazy(PAGES["/categories"].code);
 
 const ACCENT = "#1ec98a";
 const BORDER = "rgba(255,255,255,0.34)";
 
+// While the app checks the sign-in (a token renewal can take ~0.6 s), draw
+// the app straight away when this device has a saved sign-in: the menu and the
+// page's loading look show, and the page's requests wait for the check by
+// themselves. No saved sign-in: the check answers at once, so draw nothing.
+// Design: canvas row 17.
 function ProtectedRoute({ children }: { children: React.ReactNode }) {
   const { data: session, isPending } = useSession();
-  if (isPending)
-    return <Spin size="large" className="flex justify-center mt-40" />;
+  if (isPending) return hasStoredSession() ? <>{children}</> : null;
   if (!session) return <Navigate to="/login" replace />;
   return <>{children}</>;
 }
 
 function PublicRoute({ children }: { children: React.ReactNode }) {
   const { data: session, isPending } = useSession();
-  if (isPending)
-    return <Spin size="large" className="flex justify-center mt-40" />;
+  if (isPending) return hasStoredSession() ? null : <>{children}</>;
   if (session) return <Navigate to="/" replace />;
   return <>{children}</>;
 }

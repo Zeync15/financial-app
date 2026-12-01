@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useState } from "react";
-import { Spin, message } from "antd";
+import { message } from "antd";
 import { useLocation, useNavigate } from "react-router-dom";
 import {
   PlusOutlined,
@@ -14,6 +14,7 @@ import {
 } from "@ant-design/icons";
 import { api } from "@/lib/api";
 import EmptyState from "@/components/common/EmptyState";
+import { RailCardsSkeleton } from "@/components/common/Skeleton";
 import { EmojiIcon } from "@/components/common/CategoryIcon";
 import { useIsMobile } from "@/hooks/useIsMobile";
 import { useFabAction } from "@/hooks/useFabAction";
@@ -1118,7 +1119,7 @@ function DividendForm({
 
 // ─── page ───────────────────────────────────────────────────────────────────
 export default function Retirement() {
-  const [accounts, setAccounts] = useState<RetirementAccount[]>([]);
+  const [accounts, setAccounts] = useState<RetirementAccount[]>(() => api.peek<RetirementAccount[]>("/retirement") ?? []);
   const [loading, setLoading] = useState(true);
   const isMobile = useIsMobile();
   const navigate = useNavigate();
@@ -1164,7 +1165,9 @@ export default function Retirement() {
 
   const calcs = useMemo(() => new Map(accounts.map((a) => [a.id, calc(a)])), [accounts]);
 
-  if (loading) return <Spin size="large" className="flex justify-center mt-20" />;
+  // First load: title and buttons stay on screen, the data parts are grey
+  // blocks (canvas row 16). A reload after a save keeps what is shown.
+  const skeleton = loading && accounts.length === 0;
 
   const list = accounts.map((a) => ({ a, c: calcs.get(a.id)! }));
   const total = list.reduce((s, x) => s + x.c.balance, 0);
@@ -1304,7 +1307,9 @@ export default function Retirement() {
         </div>
       </div>
 
-      {accounts.length === 0 ? (
+      {skeleton ? (
+        <RailCardsSkeleton isMobile={isMobile} cards={2} />
+      ) : accounts.length === 0 ? (
         <div className="panel">
           <EmptyState emoji={accountEmoji("retirement")}>
             No retirement accounts yet. Add your EPF or PRS{isMobile ? " with the + button" : ""}.

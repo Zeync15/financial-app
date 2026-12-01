@@ -13,6 +13,7 @@ import { api } from "@/lib/api";
 import CategoryIcon from "@/components/common/CategoryIcon";
 import CategoryGrid from "@/components/common/CategoryGrid";
 import EmptyState from "@/components/common/EmptyState";
+import { Busy, Sk } from "@/components/common/Skeleton";
 import { DEFAULT_CATEGORY_COLOR } from "@/lib/categoryIcons";
 import { useIsMobile } from "@/hooks/useIsMobile";
 import { useFabAction } from "@/hooks/useFabAction";
@@ -66,8 +67,8 @@ interface BudgetFormState {
 }
 
 export default function Budgets() {
-  const [budgets, setBudgets] = useState<Budget[]>([]);
-  const [categories, setCategories] = useState<Category[]>([]);
+  const [budgets, setBudgets] = useState<Budget[]>(() => api.peek<Budget[]>("/budgets") ?? []);
+  const [categories, setCategories] = useState<Category[]>(() => api.peek<Category[]>("/categories") ?? []);
   const [loading, setLoading] = useState(true);
   const [modalOpen, setModalOpen] = useState(false);
   const [saving, setSaving] = useState(false);
@@ -154,7 +155,29 @@ export default function Budgets() {
         </div>
       </div>
 
-      {budgets.length === 0 && !loading ? (
+      {loading && budgets.length === 0 ? (
+        <Busy
+          style={
+            isMobile
+              ? { display: "flex", flexDirection: "column", gap: 8 }
+              : { display: "grid", gridTemplateColumns: "repeat(3, minmax(0, 1fr))", gap: 16 }
+          }
+        >
+          {Array.from({ length: 3 }, (_, i) => (
+            <div key={i} className="panel" style={{ padding: isMobile ? 12 : 24 }}>
+              <div style={{ display: "flex", alignItems: "center", gap: 10, marginBottom: 18 }}>
+                <Sk w={28} h={28} round />
+                <Sk w={["44%", "36%", "52%"][i]} h={14} />
+              </div>
+              <Sk w="100%" h={8} style={{ marginBottom: 12 }} />
+              <div style={{ display: "flex", justifyContent: "space-between" }}>
+                <Sk w={96} h={12} />
+                <Sk w={64} h={12} />
+              </div>
+            </div>
+          ))}
+        </Busy>
+      ) : budgets.length === 0 ? (
         <EmptyState emoji="bullseye">No budgets yet</EmptyState>
       ) : (
         <Row gutter={isMobile ? [8, 8] : [16, 16]}>
