@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from "react";
+import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { Spin, message } from "antd";
 import {
@@ -354,31 +354,86 @@ function IncomeModal({
   );
 }
 
+const KPI_MAX_PX = 19;
+const KPI_MIN_PX = 14;
+
+// The four pill numbers share one font size: 19px, stepping down 1px at a
+// time (to 14px at most) until the widest number fits its pill on one line.
+// Measures the real text, so it follows the device's font.
+function useKpiFontSize(deps: unknown[]) {
+  const ref = useRef<HTMLDivElement>(null);
+  const [size, setSize] = useState(KPI_MAX_PX);
+
+  const fit = useCallback(() => {
+    const box = ref.current;
+    if (!box) return;
+    let next = KPI_MAX_PX;
+    box.querySelectorAll<HTMLElement>(".kpi-val").forEach((el) => {
+      const text = el.firstElementChild as HTMLElement | null;
+      const current = parseFloat(getComputedStyle(el).fontSize);
+      const width = text?.getBoundingClientRect().width ?? 0;
+      if (!width || !current) return;
+      // Text width scales with font size, so work out its width at the max.
+      const atMax = (width * KPI_MAX_PX) / current;
+      next = Math.min(next, Math.floor((KPI_MAX_PX * el.clientWidth) / atMax));
+    });
+    setSize(Math.max(KPI_MIN_PX, next));
+  }, []);
+
+  // Refit when the numbers change. The pills may not be mounted yet on the
+  // first run (the page shows a spinner while loading), so the observer is
+  // re-attached with the same deps.
+  useLayoutEffect(fit, [fit, ...deps]);
+
+  useEffect(() => {
+    const box = ref.current;
+    if (!box) return;
+    const ro = new ResizeObserver(fit);
+    ro.observe(box);
+    document.fonts?.ready.then(fit);
+    return () => ro.disconnect();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [fit, ...deps]);
+
+  return { ref, size };
+}
+
 function MiniStat({
   label,
   value,
   color,
   icon,
   onClick,
+  fontSize,
 }: {
   label: string;
   value: string;
   color?: string;
   icon: React.ReactNode;
   onClick?: () => void;
+  fontSize: number;
 }) {
   return (
     <div
       className={"panel" + (onClick ? " stat-click" : "")}
-      style={{ padding: "16px 18px", flex: 1 }}
+      style={{ padding: "16px 18px", flex: 1, minWidth: 0 }}
       onClick={onClick}
     >
       <div className="kpi-lbl">
         <span style={{ color: color ?? "var(--t3)", display: "inline-flex" }}>{icon}</span>
         {label}
       </div>
-      <div className="kpi-val" style={{ fontSize: 22, color: color ?? "var(--t1)" }}>
-        {value}
+      <div
+        className="kpi-val"
+        style={{
+          fontSize,
+          whiteSpace: "nowrap",
+          overflow: "hidden",
+          textOverflow: "ellipsis",
+          color: color ?? "var(--t1)",
+        }}
+      >
+        <span>{value}</span>
       </div>
     </div>
   );
@@ -519,6 +574,7 @@ function AllocSection({
   centerLabel,
   centerValue,
   centerText,
+  hidePct = false,
   money = fmt,
   isMobile,
 }: {
@@ -528,6 +584,9 @@ function AllocSection({
   // When set, shown verbatim in the donut center instead of "RM {value}"
   // (e.g. the DSR percentage).
   centerText?: string;
+  // Mask the per-slice percentages too (the DSR breakdown, where they give
+  // the ratio away).
+  hidePct?: boolean;
   // How amounts are formatted. Defaults to whole ringgit; pass `fmt` to keep
   // the two decimals (used by the DSR breakdown).
   money?: (n: number) => string;
@@ -597,7 +656,7 @@ function AllocSection({
                   fontVariantNumeric: "tabular-nums",
                 }}
               >
-                RM {money(d.val)} · {d.pct}%
+                RM {money(d.val)} · {hidePct ? MASK : `${d.pct}%`}
               </span>
             </div>
             <div className="bar-track" style={{ height: 9 }}>
@@ -654,7 +713,8 @@ export default function Dashboard() {
   const [incomeOverride, setIncomeOverride] = useState<number | null>(null);
   const isMobile = useIsMobile();
   const navigate = useNavigate();
-  useAmountsHidden(); // re-render when the eye flips
+  const hidden = useAmountsHidden(); // re-render when the eye flips
+  const kpi = useKpiFontSize([data, loans, incomeOverride, hidden, loading]);
 
   const load = () => {
     setLoading(true);
@@ -863,6 +923,8 @@ export default function Dashboard() {
   const monthlyDebt = loans.reduce((s, l) => s + l.monthlyPayment, 0);
   const dsrIncome = incomeOverride ?? monthlyIncome;
   const dsr = dsrIncome > 0 ? (monthlyDebt / dsrIncome) * 100 : null;
+  // The DSR is masked like an amount when the eye is closed.
+  const dsrText = hidden ? MASK : dsr == null ? "—" : `${Math.round(dsr)}%`;
 
   // DSR pie: how much of monthly income goes to loan obligations vs. what's
   // free. Only meaningful once income is known. Weights are clamped to 100%
@@ -946,19 +1008,24 @@ export default function Dashboard() {
   );
 
   const ministats = (
-    <div style={{ display: "flex", flexDirection: "column", gap: 14, flex: 1 }}>
+    <div
+      ref={kpi.ref}
+      style={{ display: "flex", flexDirection: "column", gap: 14, flex: 1, minWidth: 0 }}
+    >
       <div style={{ display: "flex", gap: 14 }}>
         <MiniStat
           icon={<ArrowUpOutlined />}
           label="Income"
           value={`RM ${fmt(monthlyIncome)}`}
           color="var(--pos)"
+          fontSize={kpi.size}
         />
         <MiniStat
           icon={<ArrowDownOutlined />}
           label="Expenses"
           value={`RM ${fmt(monthlyExpense)}`}
           color="var(--neg)"
+          fontSize={kpi.size}
         />
       </div>
       <div style={{ display: "flex", gap: 14 }}>
@@ -967,12 +1034,14 @@ export default function Dashboard() {
           label="Yearly gain"
           value={`${yearlyGain >= 0 ? "+ " : "− "}RM ${fmt(Math.abs(yearlyGain))}`}
           color={yearlyGain >= 0 ? "var(--pos)" : "var(--neg)"}
+          fontSize={kpi.size}
         />
         <MiniStat
           icon={<ScaleIcon />}
           label="Debt service ratio"
-          value={dsr == null ? "—" : `${Math.round(dsr)}%`}
-          onClick={() => setIncomeOpen(true)}
+          value={dsrText}
+          onClick={hidden ? undefined : () => setIncomeOpen(true)}
+          fontSize={kpi.size}
         />
       </div>
     </div>
@@ -1117,7 +1186,8 @@ export default function Dashboard() {
                 <AllocSection
                   data={dsrData}
                   centerLabel="DSR"
-                  centerText={dsr == null ? "—" : `${Math.round(dsr)}%`}
+                  centerText={dsrText}
+                  hidePct={hidden}
                   money={fmt}
                   isMobile={isMobile}
                 />
