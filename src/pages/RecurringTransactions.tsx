@@ -29,6 +29,7 @@ import {
   FormFooter,
   useFormState,
 } from "@/components/forms/FormKit";
+import DemoChip from "@/components/common/DemoChip";
 
 type RecurType = "income" | "expense";
 
@@ -504,6 +505,7 @@ export default function RecurringTransactions() {
       <div className="titlebar">
         <h1 className="h1" style={{ fontSize: isMobile ? 22 : 26 }}>
           Recurring
+          <DemoChip />
         </h1>
         <div className="titlebar-actions">
           <PrivacyToggle />

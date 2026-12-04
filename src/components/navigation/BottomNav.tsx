@@ -13,8 +13,11 @@ import {
   LogoutOutlined,
   AccountBookOutlined,
   SafetyOutlined,
+  UndoOutlined,
 } from "@ant-design/icons";
 import { signOut } from "@/lib/auth-client";
+import { IS_DEMO, startDemoOver } from "@/lib/demo";
+import { useConfirmDelete } from "@/components/common/ConfirmDelete";
 import { prefetchPage } from "@/lib/prefetch";
 import PrivacySettings from "@/components/common/PrivacySettings";
 
@@ -61,9 +64,22 @@ export default function BottomNav() {
   const location = useLocation();
   const { token } = useToken();
 
+  const confirm = useConfirmDelete();
+
   const handleSignOut = async () => {
     await signOut();
     navigate("/login");
+  };
+
+  // Demo: Start over takes Sign Out's place (there is no account to leave).
+  const handleStartOver = () => {
+    setDrawerOpen(false);
+    confirm(startDemoOver, {
+      title: "Start over?",
+      content: "Everything you added or changed in the demo goes, and the sample data comes back.",
+      okText: "Start over",
+      icon: <UndoOutlined />,
+    });
   };
 
   const activeKey = tabs.find((t) => t.route === location.pathname)?.key ?? "";
@@ -76,7 +92,15 @@ export default function BottomNav() {
     }
   };
 
-  const moreItems: { icon: React.ReactNode; label: string; route?: string; onClick: () => void; danger?: boolean }[] = [
+  // `end`: the last item (Sign Out, or Start over in the demo), under the Privacy section, with no chevron.
+  const moreItems: {
+    icon: React.ReactNode;
+    label: string;
+    route?: string;
+    onClick: () => void;
+    danger?: boolean;
+    end?: boolean;
+  }[] = [
     {
       icon: <PieChartOutlined />,
       label: "Budgets",
@@ -122,12 +146,9 @@ export default function BottomNav() {
         setDrawerOpen(false);
       },
     },
-    {
-      icon: <LogoutOutlined />,
-      label: "Sign Out",
-      onClick: handleSignOut,
-      danger: true,
-    },
+    IS_DEMO
+      ? { icon: <UndoOutlined />, label: "Start over", onClick: handleStartOver, end: true }
+      : { icon: <LogoutOutlined />, label: "Sign Out", onClick: handleSignOut, danger: true, end: true },
   ];
 
   return (
@@ -180,7 +201,7 @@ export default function BottomNav() {
         </div>
         <div className="more-list">
           {moreItems.map((item, i) => {
-            const isLast = i === moreItems.length - 1 && item.danger;
+            const isLast = i === moreItems.length - 1 && item.end;
             return (
               <Fragment key={item.label}>
                 {isLast && (
@@ -197,7 +218,7 @@ export default function BottomNav() {
                   className={"more-item" + (item.danger ? " more-danger" : "")}>
                   <span className="more-ic">{item.icon}</span>
                   <span className="more-lbl">{item.label}</span>
-                  {!item.danger && <span className="more-chev">›</span>}
+                  {!item.end && <span className="more-chev">›</span>}
                 </button>
               </Fragment>
             );

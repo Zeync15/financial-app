@@ -49,6 +49,7 @@ import {
 } from "@/lib/emojiCatalog";
 import CategoryIcon from "@/components/common/CategoryIcon";
 import EmojiPicker from "@/components/categories/EmojiPicker";
+import DemoChip from "@/components/common/DemoChip";
 
 interface Category {
   id: string;
@@ -326,6 +327,7 @@ export default function Categories() {
       <div className="titlebar">
         <h1 className="h1" style={{ fontSize: isMobile ? 22 : 26 }}>
           Categories
+          <DemoChip />
         </h1>
         {!isMobile && (
           <button className="btn-primary-emerald" onClick={openCreate}>

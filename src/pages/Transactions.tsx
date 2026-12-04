@@ -24,6 +24,7 @@ import PrivacyToggle from "@/components/common/PrivacyToggle";
 import AddTransactionForm, {
   type EditableTransaction,
 } from "@/components/transactions/AddTransactionForm";
+import DemoChip from "@/components/common/DemoChip";
 
 interface Transaction {
   id: string;
@@ -836,6 +837,7 @@ export default function Transactions() {
           <>
             <h1 className="h1" style={{ fontSize: isMobile ? 22 : 26 }}>
               Transactions
+              <DemoChip />
             </h1>
             <div className="titlebar-actions">
               <PrivacyToggle />
