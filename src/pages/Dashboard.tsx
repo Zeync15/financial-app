@@ -29,6 +29,7 @@ import {
   FormFooter,
   useFormState,
 } from "@/components/forms/FormKit";
+import DemoChip from "@/components/common/DemoChip";
 
 // GET /dashboard: cash flow only. Net worth is worked out below from the
 // accounts, loans, instalments and portfolios this page loads anyway.
@@ -1074,6 +1075,7 @@ export default function Dashboard() {
       <div className="titlebar">
         <h1 className="h1" style={{ fontSize: isMobile ? 22 : 26 }}>
           Dashboard
+          <DemoChip />
         </h1>
         <div className="titlebar-actions">
           <PrivacyToggle />

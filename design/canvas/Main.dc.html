@@ -32,7 +32,7 @@ a{color:#1ec98a}a:hover{color:#5fe0b0}
 </helmet>
 <div class="fa-root" style="width: {{rootW}}; height: {{rootH}}; position: relative; overflow: hidden; display: flex; flex-direction: {{rootDir}}">
   <div style="position: relative; z-index: {{navZ}}; flex: 0 0 auto; display: flex">
-    <dc-import name="Nav" size="{{size}}" active="{{navActive}}" proposed="{{proposed}}" privacy="{{privOn}}" w="{{navW}}" home="{{homeOn}}" hint-size="{{navHint}}"></dc-import>
+    <dc-import name="Nav" size="{{size}}" active="{{navActive}}" proposed="{{proposed}}" privacy="{{privOn}}" demo="{{demoOn}}" w="{{navW}}" home="{{homeOn}}" hint-size="{{navHint}}"></dc-import>
   </div>
   <main style="flex: 1; min-width: 0; min-height: 0; overflow: auto; padding: {{pad}}">
 
@@ -46,7 +46,15 @@ a{color:#1ec98a}a:hover{color:#5fe0b0}
         <div class="tx-search"><span class="ic i-search"></span><span class="grow">Search transactions...</span><button class="tx-search-close" aria-label="Close search" onClick="{{closeSearch}}"><span class="ic i-close"></span></button></div>
       </sc-if>
       <sc-if value="{{showTitle}}" hint-placeholder-val="{{true}}">
-        <h1 class="h1" style="font-size: {{h1Size}}">Transactions</h1>
+        <sc-if value="{{noDemo}}" hint-placeholder-val="{{true}}">
+          <h1 class="h1" style="font-size: {{h1Size}}">Transactions</h1>
+        </sc-if>
+        <sc-if value="{{demoOn}}" hint-placeholder-val="{{false}}">
+          <div style="display: flex; align-items: center; gap: 10px; min-width: 0">
+            <h1 class="h1" style="font-size: {{h1Size}}">Transactions</h1>
+            <span title="Sample data. What you add stays in this browser." style="flex: none; padding: 3px 8px; border-radius: 6px; border: 1px solid rgba(255,255,255,0.34); color: rgba(255,255,255,0.85); font-size: 11px; font-weight: 700; letter-spacing: 0.08em; line-height: 16px">DEMO</span>
+          </div>
+        </sc-if>
         <div style="display: flex; align-items: center; gap: 10px">
           <sc-if value="{{privOn}}" hint-placeholder-val="{{false}}">
             <button aria-label="{{eyeLabel}}" title="{{eyeLabel}}" onClick="{{toggleHide}}" style="width: 44px; height: 44px; padding: 0; border-radius: 12px; border: 1px solid {{eyeBorder}}; background: {{eyeBg}}; color: {{eyeColor}}; display: grid; place-items: center; cursor: pointer">
@@ -408,13 +416,18 @@ a{color:#1ec98a}a:hover{color:#5fe0b0}
           </sc-for>
         </sc-if>
         <div class="more-sep"></div>
-        <a class="more-item danger" href="SignIn-phone.dc.html"><span class="more-ic"><span class="ic i-logout"></span></span><span class="more-lbl">Sign Out</span></a>
+        <sc-if value="{{noDemo}}" hint-placeholder-val="{{true}}">
+          <a class="more-item danger" href="SignIn-phone.dc.html"><span class="more-ic"><span class="ic i-logout"></span></span><span class="more-lbl">Sign Out</span></a>
+        </sc-if>
+        <sc-if value="{{demoOn}}" hint-placeholder-val="{{false}}">
+          <button class="more-item" style="width: 100%; border: 0; background: transparent; font-family: inherit; text-align: left; cursor: pointer"><span class="more-ic"><svg viewBox="0 0 24 24" width="1em" height="1em" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12a9 9 0 1 0 3-6.7"></path><path d="M3 3v6h6"></path></svg></span><span class="more-lbl">Start over</span></button>
+        </sc-if>
       </div>
     </div>
   </sc-if>
 </div>
 </x-dc>
-<script type="text/x-dc" data-dc-script data-props='{"size":{"editor":"enum","options":["desktop","phone"],"default":"desktop"},"tab":{"editor":"enum","options":["list","insights"],"default":"list"},"form":{"editor":"enum","options":["none","new","edit"],"default":"none"},"pad":{"editor":"boolean","default":false},"search":{"editor":"boolean","default":false},"more":{"editor":"boolean","default":false},"proposed":{"editor":"boolean","default":true},"quick":{"editor":"boolean","default":true},"chart":{"editor":"enum","options":["own","auto","emoji"],"default":"emoji"},"txType":{"editor":"enum","options":["expense","income","transfer"],"default":"expense"},"navbar":{"editor":"enum","options":["hidden","over","above"],"default":"hidden"},"retirement":{"editor":"boolean","default":true},"privacy":{"editor":"enum","options":["off","hidden","shown"],"default":"off"},"loading":{"editor":"enum","options":["none","spinner","skeleton"],"default":"none"},"$preview":{"width":1440,"height":900}}'>
+<script type="text/x-dc" data-dc-script data-props='{"size":{"editor":"enum","options":["desktop","phone"],"default":"desktop"},"tab":{"editor":"enum","options":["list","insights"],"default":"list"},"form":{"editor":"enum","options":["none","new","edit"],"default":"none"},"pad":{"editor":"boolean","default":false},"search":{"editor":"boolean","default":false},"more":{"editor":"boolean","default":false},"proposed":{"editor":"boolean","default":true},"quick":{"editor":"boolean","default":true},"chart":{"editor":"enum","options":["own","auto","emoji"],"default":"emoji"},"txType":{"editor":"enum","options":["expense","income","transfer"],"default":"expense"},"navbar":{"editor":"enum","options":["hidden","over","above"],"default":"hidden"},"retirement":{"editor":"boolean","default":true},"privacy":{"editor":"enum","options":["off","hidden","shown"],"default":"off"},"loading":{"editor":"enum","options":["none","spinner","skeleton"],"default":"none"},"demo":{"editor":"boolean","default":false},"$preview":{"width":1440,"height":900}}'>
 class Component extends DCLogic {
   renderVals() {
     const s = this.state || {};
@@ -647,6 +660,9 @@ class Component extends DCLogic {
       proposed: P, live: !P,
       m: { net: M('+' + sp + 'RM 4,381.35'), inc: M('+' + sp + 'RM 8,700.00'), exp: M('−' + sp + 'RM 4,318.65'), total: M('RM 4,318.65') }, chipFont: phone ? '16px' : '14px',
       privOn, hide, showing: privOn && !hide,
+      // demo: the demo version, approved 4 Dec 2026 (Proposed changes, row 18). A DEMO chip after the title; Start over in place of Sign Out in the More sheet and the sidebar.
+      demoOn: this.props.demo === true || this.props.demo === 'true',
+      noDemo: !(this.props.demo === true || this.props.demo === 'true'),
       eyeLabel: hide ? 'Show amounts' : 'Hide amounts',
       eyeColor: hide ? 'var(--accent)' : 'var(--t2)',
       eyeBg: hide ? 'color-mix(in oklab, var(--accent) 14%, transparent)' : 'transparent',

@@ -5,6 +5,7 @@
   "type": "module",
   "scripts": {
     "dev": "vite",
+    "dev:demo": "vite --mode demo --port 5180 --strictPort",
     "build": "vite build",
     "gen:icons": "node scripts/gen-icons.mjs"
   },

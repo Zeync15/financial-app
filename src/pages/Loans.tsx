@@ -33,6 +33,7 @@ import {
   useFormState,
   useConfirmDelete,
 } from "@/components/forms/FormKit";
+import DemoChip from "@/components/common/DemoChip";
 
 interface Loan {
   id: string;
@@ -1060,6 +1061,7 @@ export default function Loans() {
       <div className="titlebar">
         <h1 className="h1" style={{ fontSize: isMobile ? 22 : 26 }}>
           Loans
+          <DemoChip />
         </h1>
         <div className="titlebar-actions">
           <PrivacyToggle />

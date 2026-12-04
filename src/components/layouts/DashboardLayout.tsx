@@ -18,9 +18,12 @@ import {
   LogoutOutlined,
   SafetyOutlined,
   EyeInvisibleOutlined,
+  UndoOutlined,
 } from "@ant-design/icons";
 import PrivacySettings from "@/components/common/PrivacySettings";
 import { useSession, signOut } from "@/lib/auth-client";
+import { IS_DEMO, startDemoOver } from "@/lib/demo";
+import { useConfirmDelete } from "@/components/common/ConfirmDelete";
 import { api } from "@/lib/api";
 import { getUserId } from "@/lib/supabase";
 import { PAGES, preloadCode, prefetchPage, whenIdle } from "@/lib/prefetch";
@@ -163,6 +166,16 @@ export default function DashboardLayout() {
     navigate("/login");
   };
 
+  // Demo: Start over takes Sign Out's place (there is no account to leave).
+  const confirm = useConfirmDelete();
+  const handleStartOver = () =>
+    confirm(startDemoOver, {
+      title: "Start over?",
+      content: "Everything you added or changed in the demo goes, and the sample data comes back.",
+      okText: "Start over",
+      icon: <UndoOutlined />,
+    });
+
   const contentMarginLeft = isMobile ? 0 : collapsed ? SIDER_COLLAPSED_WIDTH : SIDER_WIDTH;
 
   const bottomMenuItems: MenuProps["items"] = [
@@ -173,7 +186,9 @@ export default function DashboardLayout() {
       disabled: true,
     },
     { key: "privacy", icon: <EyeInvisibleOutlined />, label: "Privacy" },
-    { key: "signout", icon: <LogoutOutlined />, label: "Sign Out" },
+    IS_DEMO
+      ? { key: "startover", icon: <UndoOutlined />, label: "Start over" }
+      : { key: "signout", icon: <LogoutOutlined />, label: "Sign Out" },
     {
       key: "collapse",
       icon: collapsed ? <MenuUnfoldOutlined /> : <MenuFoldOutlined />,
@@ -184,6 +199,7 @@ export default function DashboardLayout() {
   const handleBottomMenuClick: MenuProps["onClick"] = ({ key }) => {
     if (key === "privacy") setPrivacyOpen(true);
     else if (key === "signout") handleSignOut();
+    else if (key === "startover") handleStartOver();
     else if (key === "collapse") setCollapsed((c) => !c);
   };
 

@@ -1535,6 +1535,83 @@
       "w": 1440,
       "x": 1520,
       "y": 29428
+    },
+    "P-demo-before-phone.dc.html": {
+      "h": 874,
+      "is_interactive": true,
+      "page": "proposed",
+      "radius": 36,
+      "title": "Before (live): iPhone, a visitor stops at sign in",
+      "w": 402,
+      "x": 0,
+      "y": 30928
+    },
+    "P-demo-before.dc.html": {
+      "h": 900,
+      "is_interactive": true,
+      "page": "proposed",
+      "radius": 10,
+      "title": "Before (live): desktop, a visitor stops at sign in",
+      "w": 1440,
+      "x": 482,
+      "y": 30928
+    },
+    "P-demo-after-phone.dc.html": {
+      "h": 874,
+      "is_interactive": true,
+      "page": "proposed",
+      "radius": 36,
+      "title": "After (approved): iPhone, the demo opens on Transactions",
+      "w": 402,
+      "x": 2002,
+      "y": 30928
+    },
+    "P-demo-after.dc.html": {
+      "h": 900,
+      "is_interactive": true,
+      "page": "proposed",
+      "radius": 10,
+      "title": "After (approved): desktop, the demo opens on Transactions",
+      "w": 1440,
+      "x": 2484,
+      "y": 30928
+    },
+    "P-demo-after-more-phone.dc.html": {
+      "h": 874,
+      "is_interactive": true,
+      "page": "proposed",
+      "radius": 36,
+      "title": "After (approved): iPhone, More sheet with Start over",
+      "w": 402,
+      "x": 4004,
+      "y": 30928
+    },
+    "Demo-phone.dc.html": {
+      "h": 874,
+      "is_interactive": true,
+      "radius": 36,
+      "title": "iPhone: Demo, Transactions",
+      "w": 402,
+      "x": 0,
+      "y": 14700
+    },
+    "Demo-more-phone.dc.html": {
+      "h": 874,
+      "is_interactive": true,
+      "radius": 36,
+      "title": "iPhone: Demo, More sheet",
+      "w": 402,
+      "x": 482,
+      "y": 14700
+    },
+    "Demo.dc.html": {
+      "h": 900,
+      "is_interactive": true,
+      "radius": 10,
+      "title": "Desktop: Demo, Transactions",
+      "w": 1440,
+      "x": 964,
+      "y": 14700
     }
   },
   "createdOnFiles": {
@@ -1595,7 +1672,10 @@
     "pn-skel",
     "t-load",
     "pt-boot",
-    "pn-boot"
+    "pn-boot",
+    "pt-demo",
+    "pn-demo",
+    "t-demo"
   ],
   "notes": {
     "n-design": {
@@ -2008,6 +2088,29 @@
       "w": 460,
       "fill": "orange",
       "text": "Approved 1 Dec 2026, built (branch claude/dashboard-load-performance-4884f8, not merged yet). The Design page's Loading row draws the After look (the same frame shows while the app opens).\n\nBefore (live): every time the app opens it first checks your sign-in. Until that answers, the screen is blank with the green spinner 160 px down: no menu, no bottom bar. If the app was closed for over an hour the check renews your sign-in, about 0.6 s.\n\nAfter: the app draws at once, with the sidebar or bottom bar and the page you open (Transactions here) in its loading look from row 16. The page fills in when the check and its data are done.\n\nSigned out? The same frame shows for that moment, then the sign-in page, as before."
+    },
+    "pt-demo": {
+      "page": "proposed",
+      "x": 0,
+      "y": 30628,
+      "kind": "title1",
+      "maxW": 5006,
+      "text": "18 · A demo version to show people (approved)"
+    },
+    "pn-demo": {
+      "page": "proposed",
+      "x": 4486,
+      "y": 30928,
+      "w": 520,
+      "fill": "orange",
+      "text": "Approved 4 Dec 2026 with Start over. Built and checked on this PC (branch feature/demo-version, not committed or merged yet). The Design page has its own Demo row. Same idea as the Notebook app's demo: a copy of the app at its own link that anyone can open without your Google account. Sample numbers.\n\nBefore (live): a visitor gets the sign-in card and nothing else. If they signed in with their own Google account they would land in an empty app, and their account would sit in your Supabase next to your family's data.\n\nAfter: it opens straight onto Transactions, already filled with a sample household's money. Every page works and the pages link up as in your app: an expense moves the account's balance, the budget and the cash flow. The only differences from your app: a DEMO chip after the page title (hover: \"Sample data. What you add stays in this browser.\"), \"Demo, sample data\" where the desktop sidebar shows your email, and Start over where Sign Out was.\n\nStart over (decided 4 Dec 2026): in the desktop sidebar and the phone's More sheet. It asks first, then clears what the visitor changed and writes the samples again, dated from that day.\n\nHow: the same code built a second time with VITE_DEMO=1. The demo build never talks to Supabase, even if the keys are set: there is no sign-in, and every read and write that today goes to Supabase goes to a store in the visitor's own browser instead. Nobody sees anyone else's changes. The real build leaves the demo code out.\n\nThe part that differs from the Notebook: that app already had a local mode, this one doesn't. Six things the database works out today get a browser copy for the demo: saving, editing and deleting a transaction (account balances move together), posting due recurring items, the Dashboard's cash flow, and saving a retirement account. When one of those database functions changes later, its demo copy has to change with it.\n\nSamples, written the first time a visitor opens the demo and dated from that day, never a fixed date: your real category list; a savings and a current account, a credit card, cash and a USD account; about three months of salary, groceries, food, petrol, bills and a transfer to savings; monthly budgets for a few categories; a portfolio with a few holdings; a retirement account with yearly dividends; a housing loan and a car loan; a phone on a 12-month instalment; salary, internet and a streaming plan as recurring items. Holdings show sample prices saved with the samples; US ones turn live only if the demo build is given a Finnhub key. Exchange rates stay live, as they need no key.\n\nCost: free. A second project on your Vercel Hobby plan from the same repository, with VITE_DEMO=1 and no Supabase settings. No new Supabase project. Every merge to master updates the demo too.\n\nNot chosen: a second Supabase project with guest sign-in. It would need no browser copies, but a free Supabase project pauses after a week without visits (the demo link would break), and guest accounts pile up and need cleaning."
+    },
+    "t-demo": {
+      "x": 0,
+      "y": 14400,
+      "kind": "title1",
+      "maxW": 2404,
+      "text": "Demo version (approved, being built)"
     }
   },
   "order": [
@@ -2172,7 +2275,15 @@
     "P-boot-before-phone.dc.html",
     "P-boot-after-phone.dc.html",
     "P-boot-before.dc.html",
-    "P-boot-after.dc.html"
+    "P-boot-after.dc.html",
+    "P-demo-before-phone.dc.html",
+    "P-demo-before.dc.html",
+    "P-demo-after-phone.dc.html",
+    "P-demo-after.dc.html",
+    "P-demo-after-more-phone.dc.html",
+    "Demo-phone.dc.html",
+    "Demo-more-phone.dc.html",
+    "Demo.dc.html"
   ],
   "pages": [
     {

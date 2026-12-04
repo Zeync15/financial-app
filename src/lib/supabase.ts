@@ -1,27 +1,34 @@
 import { createClient } from "@supabase/supabase-js";
+import { createDemoClient } from "@/demo/client";
 
 const url = import.meta.env.VITE_SUPABASE_URL as string | undefined;
 const anonKey = import.meta.env.VITE_SUPABASE_ANON_KEY as string | undefined;
 
-if (!url || !anonKey) {
+if (!__DEMO__ && (!url || !anonKey)) {
   // Surfaced early so a missing .env is obvious during dev.
   console.error(
     "Missing VITE_SUPABASE_URL or VITE_SUPABASE_ANON_KEY — set them in .env",
   );
 }
 
-export const supabase = createClient(url ?? "", anonKey ?? "", {
-  auth: {
-    persistSession: true,
-    autoRefreshToken: true,
-    detectSessionInUrl: true,
-  },
-});
+// The demo build never talks to Supabase, even if the keys are set: its
+// stand-in keeps the same tables in this browser (src/demo).
+export const supabase = __DEMO__
+  ? (createDemoClient() as unknown as ReturnType<typeof createClient>)
+  : createClient(url ?? "", anonKey ?? "", {
+      auth: {
+        persistSession: true,
+        autoRefreshToken: true,
+        detectSessionInUrl: true,
+      },
+    });
 
 // Whether this device has a saved sign-in (supabase-js keeps it in
 // localStorage as `sb-<project>-auth-token`). It may be expired: the check that
 // renews it is async, this answers at once, for the first paint only.
+// The demo is always signed in.
 export function hasStoredSession(): boolean {
+  if (__DEMO__) return true;
   try {
     for (let i = 0; i < localStorage.length; i++) {
       const k = localStorage.key(i);

@@ -2120,3 +2120,20 @@ body {
     animation: none;
   }
 }
+
+/* The demo build's DEMO chip after each page title (components/common/DemoChip.tsx). */
+.demo-chip {
+  display: inline-block;
+  margin-left: 10px;
+  padding: 0 8px;
+  border: 1px solid rgba(255, 255, 255, 0.34);
+  border-radius: 6px;
+  color: rgba(255, 255, 255, 0.85);
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  line-height: 20px;
+  vertical-align: middle;
+  position: relative;
+  top: -2px;
+}

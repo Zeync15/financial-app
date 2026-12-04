@@ -75,3 +75,8 @@ Schema/migrations live in `supabase/migrations/` and are applied via the Supabas
 - Atomic mutation RPCs: `supabase/migrations/*_functions.sql`
 - Apply migrations via the Supabase SQL Editor (paste-and-run) — there is no migration runner committed.
 - Multi-row balance changes MUST live in an RPC, not the client, so they're atomic and RLS-safe.
+
+## Demo build
+- `pnpm dev:demo` (port 5180), or build with `VITE_DEMO=1`: no Supabase, sample data kept in the browser's localStorage, Start over in place of Sign Out.
+- `__DEMO__` is a build-time constant, so the real build drops `src/demo/`.
+- `src/demo/client.ts` stands in for supabase-js; `src/demo/rpc.ts` holds browser copies of the Postgres functions. When you change an RPC or add a column with a default, update `src/demo/rpc.ts` / `DEFAULTS` in `src/demo/store.ts` too.

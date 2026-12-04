@@ -30,6 +30,7 @@ import {
   useFormState,
   useConfirmDelete,
 } from "@/components/forms/FormKit";
+import DemoChip from "@/components/common/DemoChip";
 
 interface Instalment {
   id: string;
@@ -630,6 +631,7 @@ export default function Instalments() {
       <div className="titlebar">
         <h1 className="h1" style={{ fontSize: isMobile ? 22 : 26 }}>
           Instalments
+          <DemoChip />
         </h1>
         <div className="titlebar-actions">
           <PrivacyToggle />

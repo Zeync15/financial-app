@@ -29,6 +29,7 @@ import {
   useFormState,
   useConfirmDelete,
 } from "@/components/forms/FormKit";
+import DemoChip from "@/components/common/DemoChip";
 
 const { Text } = Typography;
 
@@ -140,6 +141,7 @@ export default function Budgets() {
       <div className="titlebar">
         <h1 className="h1" style={{ fontSize: isMobile ? 22 : 26 }}>
           Budgets
+          <DemoChip />
         </h1>
         <div className="titlebar-actions">
           <PrivacyToggle />

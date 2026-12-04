@@ -9,6 +9,8 @@ export interface ConfirmDeleteOptions {
   /** Says exactly what goes, e.g. "Jaya Grocer, − RM 186.40 on 2026-11-22, will be removed." */
   content?: string;
   okText?: string;
+  /** The picture in the round chip; a bin unless given. */
+  icon?: ReactNode;
 }
 
 type ConfirmFn = (
@@ -21,6 +23,7 @@ interface Pending {
   title: string;
   content: string;
   okText: string;
+  icon: ReactNode;
 }
 
 const ConfirmContext = createContext<ConfirmFn | null>(null);
@@ -41,6 +44,7 @@ export function ConfirmDeleteProvider({ children }: { children: ReactNode }) {
       title: opts?.title ?? "Delete this item?",
       content: opts?.content ?? "This can’t be undone.",
       okText: opts?.okText ?? "Delete",
+      icon: opts?.icon ?? <DeleteOutlined />,
     });
   }, []);
 
@@ -85,9 +89,7 @@ export function ConfirmDeleteProvider({ children }: { children: ReactNode }) {
           >
             {isMobile && <div className="sheet-grip" />}
             <div className="cd-body">
-              <span className="cd-chip">
-                <DeleteOutlined />
-              </span>
+              <span className="cd-chip">{pending.icon}</span>
               <div>
                 <div id="cd-title" className="cd-title">
                   {pending.title}
