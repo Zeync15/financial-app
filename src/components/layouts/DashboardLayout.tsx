@@ -210,6 +210,7 @@ export default function DashboardLayout() {
   const isFormPage =
     location.pathname === "/transactions/new" ||
     location.pathname === "/investments/new" ||
+    location.pathname === "/dashboard/income" ||
     location.pathname === "/loans/new" ||
     location.pathname === "/retirement/new" ||
     location.pathname.endsWith("/edit") ||

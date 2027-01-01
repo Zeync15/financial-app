@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
-import { useNavigate } from "react-router-dom";
+import { useLocation, useNavigate } from "react-router-dom";
 import { message } from "antd";
 import {
   RiseOutlined,
@@ -30,6 +30,8 @@ import {
   useFormState,
 } from "@/components/forms/FormKit";
 import DemoChip from "@/components/common/DemoChip";
+import DsrIncomeModal, { ScaleIcon } from "@/components/dashboard/DsrIncomeModal";
+import { DSR_INCOME_KEY, countedIncome, readDsrIncome, type DsrIncome } from "@/lib/dsrIncome";
 
 // GET /dashboard: cash flow only. Net worth is worked out below from the
 // accounts, loans, instalments and portfolios this page loads anyway.
@@ -265,89 +267,6 @@ function AccountModal({
             ? { title: "Delete this account?", content: `${editing.name} will be removed. This can’t be undone.` }
             : undefined
         }
-      />
-    </Modal>
-  );
-}
-
-// DB-backed user setting key for the DSR denominator.
-// Falls back to actual /dashboard.monthlyIncome when unset.
-const INCOME_SETTING_KEY = "net_monthly_income";
-function parseStoredIncome(raw: string | undefined): number | null {
-  if (!raw) return null;
-  const n = Number(raw);
-  return Number.isFinite(n) && n > 0 ? n : null;
-}
-
-// Simple balance-scale icon used in the DSR mini-stat + modal header.
-const ScaleIcon = () => (
-  <svg
-    viewBox="0 0 24 24"
-    fill="none"
-    stroke="currentColor"
-    strokeWidth="1.8"
-    strokeLinecap="round"
-    strokeLinejoin="round"
-    width="1em"
-    height="1em"
-  >
-    <path d="M12 4v17M5 21h14M6 8h12M6 8l-3 7a3 3 0 0 0 6 0L6 8zM18 8l-3 7a3 3 0 0 0 6 0L18 8z" />
-  </svg>
-);
-
-function IncomeModal({
-  open,
-  onClose,
-  value,
-  onSave,
-}: {
-  open: boolean;
-  onClose: () => void;
-  value: number;
-  onSave: (n: number) => void | Promise<void>;
-}) {
-  const [v, setV] = useState(String(value || ""));
-  const [saving, setSaving] = useState(false);
-  useEffect(() => {
-    if (open) setV(String(value || ""));
-  }, [open, value]);
-
-  const commit = async () => {
-    const n = Number(String(v).replace(/[^0-9.]/g, ""));
-    if (!Number.isFinite(n) || n <= 0) {
-      message.error("Enter a valid amount");
-      return;
-    }
-    setSaving(true);
-    try {
-      await onSave(n);
-    } finally {
-      setSaving(false);
-    }
-  };
-
-  return (
-    <Modal
-      open={open}
-      onClose={onClose}
-      title="Net monthly income"
-      icon={<ScaleIcon />}
-      width={460}
-    >
-      <FormBody>
-        <Field
-          label="Net monthly income"
-          required
-          hint="Take-home pay after tax and deductions. Used to calculate your debt service ratio."
-        >
-          <AmountInput value={v} onChange={setV} />
-        </Field>
-      </FormBody>
-      <FormFooter
-        primary="Save"
-        onPrimary={commit}
-        onCancel={onClose}
-        loading={saving}
       />
     </Modal>
   );
@@ -712,14 +631,28 @@ export default function Dashboard() {
   const [modalOpen, setModalOpen] = useState(false);
   const [editing, setEditing] = useState<Account | null>(null);
   const [tab, setTab] = useState<"accounts" | "allocation">("accounts");
-  const [incomeOpen, setIncomeOpen] = useState(false);
-  const [incomeOverride, setIncomeOverride] = useState<number | null>(() =>
-    parseStoredIncome(api.peek<Record<string, string>>("/settings")?.[INCOME_SETTING_KEY]),
+  const [savedIncome, setSavedIncome] = useState<DsrIncome | null>(() =>
+    readDsrIncome(api.peek<Record<string, string>>("/settings")),
   );
   const isMobile = useIsMobile();
   const navigate = useNavigate();
+  // The income form is a full page on phones, so it has its own address there
+  // and the back gesture closes it; on desktop it is a dialog.
+  const onIncomePage = useLocation().pathname === "/dashboard/income";
+  const [incomeDialog, setIncomeDialog] = useState(false);
+  const openIncome = () => (isMobile ? navigate("/dashboard/income") : setIncomeDialog(true));
+  const closeIncome = () => {
+    setIncomeDialog(false);
+    if (onIncomePage) navigate("/dashboard", { replace: true });
+  };
+  useEffect(() => {
+    // Opened straight at that address (a reload): start from the Dashboard, so
+    // the form never shows amounts that are hidden or not loaded yet.
+    if (onIncomePage) navigate("/dashboard", { replace: true });
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
   const hidden = useAmountsHidden(); // re-render when the eye flips
-  const kpi = useKpiFontSize([data, loans, incomeOverride, hidden, loading]);
+  const kpi = useKpiFontSize([data, loans, savedIncome, hidden, loading]);
 
   // Everything in one parallel batch. The MYR rates for holding currencies
   // follow the portfolios inside the batch (cached across reloads), so the
@@ -745,7 +678,7 @@ export default function Dashboard() {
         setInstalments(inst);
         setPortfolios(p);
         setRates(r);
-        setIncomeOverride(parseStoredIncome(s[INCOME_SETTING_KEY]));
+        setSavedIncome(readDsrIncome(s));
       })
       .finally(() => setLoading(false));
   };
@@ -934,11 +867,12 @@ export default function Dashboard() {
   const monthlyExpense = data?.monthlyExpense ?? 0;
   // Yearly gain = actual net (income − expenses) over the trailing 12 months.
   const yearlyGain = data?.yearlyGain ?? 0;
-  // DSR = monthly loan obligations / net monthly income, as a percentage.
-  // Instalments are excluded by design. Prefer the user's stored net income
-  // (after-tax) when set, otherwise fall back to the recorded monthly income.
+  // DSR = monthly loan obligations / monthly income, as a percentage.
+  // Instalments are excluded by design. Income is the salary and other income
+  // the user saved, otherwise the income recorded this month.
   const monthlyDebt = loans.reduce((s, l) => s + l.monthlyPayment, 0);
-  const dsrIncome = incomeOverride ?? monthlyIncome;
+  const income = savedIncome ?? { salary: monthlyIncome, other: [] };
+  const dsrIncome = countedIncome(income);
   const dsr = dsrIncome > 0 ? (monthlyDebt / dsrIncome) * 100 : null;
   // The DSR is masked like an amount when the eye is closed.
   const dsrText = hidden ? MASK : dsr == null ? "—" : `${Math.round(dsr)}%`;
@@ -1063,7 +997,7 @@ export default function Dashboard() {
           icon={<ScaleIcon />}
           label="Debt service ratio"
           value={skeleton ? null : dsrText}
-          onClick={skeleton || hidden ? undefined : () => setIncomeOpen(true)}
+          onClick={skeleton || hidden ? undefined : openIncome}
           fontSize={kpi.size}
         />
       </div>
@@ -1241,17 +1175,18 @@ export default function Dashboard() {
         onDelete={editing ? handleDelete : undefined}
       />
 
-      <IncomeModal
-        open={incomeOpen}
-        onClose={() => setIncomeOpen(false)}
-        value={dsrIncome}
-        onSave={async (n) => {
+      <DsrIncomeModal
+        open={(onIncomePage || incomeDialog) && !skeleton}
+        onClose={closeIncome}
+        value={income}
+        monthlyDebt={monthlyDebt}
+        onSave={async (next) => {
           try {
-            await api.put(`/settings/${INCOME_SETTING_KEY}`, {
-              value: String(n),
+            await api.put(`/settings/${DSR_INCOME_KEY}`, {
+              value: JSON.stringify(next),
             });
-            setIncomeOverride(n);
-            setIncomeOpen(false);
+            setSavedIncome(next);
+            closeIncome();
             message.success("Saved");
           } catch (e: any) {
             message.error(e?.message ?? "Failed to save");
