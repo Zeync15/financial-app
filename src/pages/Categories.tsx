@@ -424,6 +424,7 @@ export default function Categories() {
         <div style={{ paddingTop: 16 }}>
           <Button
             type="dashed"
+            className="btn-add"
             block
             icon={<PlusOutlined />}
             onClick={openCreate}

@@ -767,6 +767,11 @@ body {
   padding-left: 48px;
 }
 
+/* Dashed "Add …" button: the same fill as the fields, not Ant's near-black. */
+.ant-btn.btn-add {
+  background: rgba(255, 255, 255, 0.05);
+}
+
 /* One line of other income in the Monthly income form (Dashboard). */
 .inc-line {
   display: grid;
@@ -1600,10 +1605,6 @@ body {
   text-align: left;
   font: inherit;
   cursor: pointer;
-  transition: background 0.12s;
-}
-.worth-card:hover {
-  background: color-mix(in oklab, white 2%, var(--panel)) !important;
 }
 .worth-card:focus-visible,
 .nw-back:focus-visible,

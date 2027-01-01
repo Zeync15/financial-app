@@ -179,7 +179,11 @@ export default function Transactions() {
   const [loading, setLoading] = useState(true);
   const [searchOpen, setSearchOpen] = useState(false);
   const [searchQuery, setSearchQuery] = useState("");
-  const [direction, setDirection] = useState<Direction>("all");
+  const location = useLocation();
+  // The Dashboard's Monthly Income / Expenses cards open this page on In or Out.
+  const [direction, setDirection] = useState<Direction>(
+    () => (location.state as { direction?: Direction } | null)?.direction ?? "all",
+  );
   const [categoryFilter, setCategoryFilter] = useState<string>("all");
   const [categories, setCategories] = useState<CategoryLite[]>(() => api.peek<CategoryLite[]>("/categories") ?? []);
   const [formOpen, setFormOpen] = useState(false);
@@ -189,7 +193,6 @@ export default function Transactions() {
   const [selectedMonth, setSelectedMonth] = useState(() => dayjs().startOf("month"));
   const isMobile = useIsMobile();
   const navigate = useNavigate();
-  const location = useLocation();
   const { id: editParamId } = useParams<{ id: string }>();
   // `/transactions/new` and `/transactions/:id/edit` route here too; we open
   // the form drawer/modal in response to the URL and navigate back on close.
