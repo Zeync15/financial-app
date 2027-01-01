@@ -7,7 +7,6 @@ import {
   PlusOutlined,
   ArrowUpOutlined,
   ArrowDownOutlined,
-  RightOutlined,
 } from "@ant-design/icons";
 import { api } from "@/lib/api";
 import EmptyState from "@/components/common/EmptyState";
@@ -1049,11 +1048,9 @@ export default function Dashboard() {
       }}
     >
       <div
-        className="flex items-center justify-between"
         style={{ color: "var(--t2)", fontSize: isMobile ? 13 : 15, lineHeight: "19.5px" }}
       >
         Net worth
-        <RightOutlined style={{ fontSize: 12 }} />
       </div>
       <div
         style={{
@@ -1126,6 +1123,9 @@ export default function Dashboard() {
     </button>
   );
 
+  // This month's transactions, already filtered to In or Out.
+  const openMonth = (direction: "in" | "out") => navigate("/transactions", { state: { direction } });
+
   const ministats = (
     <div
       ref={kpi.ref}
@@ -1135,15 +1135,17 @@ export default function Dashboard() {
       <div style={{ display: "flex", gap: 14, flex: "1 0 auto" }}>
         <MiniStat
           icon={<ArrowUpOutlined />}
-          label="Income"
+          label="Monthly Income"
           value={skeleton ? null : `RM ${fmt(monthlyIncome)}`}
+          onClick={skeleton ? undefined : () => openMonth("in")}
           color="var(--pos)"
           fontSize={kpi.size}
         />
         <MiniStat
           icon={<ArrowDownOutlined />}
-          label="Expenses"
+          label="Monthly Expenses"
           value={skeleton ? null : `RM ${fmt(monthlyExpense)}`}
+          onClick={skeleton ? undefined : () => openMonth("out")}
           color="var(--neg)"
           fontSize={kpi.size}
         />

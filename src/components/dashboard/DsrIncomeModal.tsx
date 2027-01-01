@@ -167,6 +167,7 @@ export default function DsrIncomeModal({
           ))}
           <Button
             type="dashed"
+            className="btn-add"
             block
             icon={<PlusOutlined />}
             style={{ height: 44, borderRadius: 10 }}

@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useEffect, useRef, useState, type PointerEvent as ReactPointerEvent } from "react";
 import dayjs from "dayjs";
 import { MASK, amountsHidden } from "@/lib/privacy";
 
@@ -21,7 +21,8 @@ function gridStep(top: number): number {
 
 /**
  * Liquid assets over time: a dot for every record, spaced by date, and a dashed
- * stretch to today's figure. Point or tab to a dot for its date and amount.
+ * stretch to today's figure. Point or tab to a dot for its date and amount, or
+ * tap or slide a finger along the chart; only a mouse or key press opens a record.
  */
 export default function AssetsChart({
   points,
@@ -36,6 +37,18 @@ export default function AssetsChart({
   height: number;
 }) {
   const [hover, setHover] = useState<string | null>(null);
+  const box = useRef<HTMLDivElement>(null);
+  // Whether the last press was a finger: it picks by position, not by dot.
+  const touch = useRef(false);
+  // A finger has no "leave", so the figure stays up until a press elsewhere.
+  useEffect(() => {
+    if (!hover) return;
+    const close = (e: PointerEvent) => {
+      if (!box.current?.contains(e.target as Node)) setHover(null);
+    };
+    document.addEventListener("pointerdown", close);
+    return () => document.removeEventListener("pointerdown", close);
+  }, [hover]);
   if (points.length < 2) return null;
   const hidden = amountsHidden();
 
@@ -68,9 +81,33 @@ export default function AssetsChart({
   const left = hidden ? 6 : 44;
   const tip = placed.find((p) => p.id === hover);
 
+  // Show the dot nearest the finger, left to right.
+  const pickNearest = (e: ReactPointerEvent<HTMLDivElement>) => {
+    if (e.pointerType === "mouse") return;
+    const r = e.currentTarget.getBoundingClientRect();
+    const x = ((e.clientX - r.left) / r.width) * 100;
+    setHover(placed.reduce((a, b) => (Math.abs(b.x - x) < Math.abs(a.x - x) ? b : a)).id);
+  };
+
   return (
     <div>
-      <div style={{ position: "relative", height, margin: `20px 10px 0 ${left}px` }}>
+      <div
+        ref={box}
+        style={{
+          position: "relative",
+          height,
+          margin: `20px 10px 0 ${left}px`,
+          // Sideways follows the finger; up and down still scrolls the page.
+          touchAction: "pan-y",
+          userSelect: "none",
+          WebkitUserSelect: "none",
+        }}
+        onPointerDown={(e) => {
+          touch.current = e.pointerType !== "mouse";
+          pickNearest(e);
+        }}
+        onPointerMove={pickNearest}
+      >
         {ticks.map((t) => (
           <div
             key={t}
@@ -120,11 +157,16 @@ export default function AssetsChart({
               className="nw-pt"
               aria-label={`${day(p)}, ${hidden ? "amount hidden" : money(p.total)}`}
               style={{ left: `${p.x}%`, top: `${p.y}%`, width: `clamp(12px, ${gapAt(i).toFixed(2)}%, 44px)` }}
-              onClick={() => (p.id === "now" ? setHover("now") : onPick(p.id))}
-              onMouseEnter={() => setHover(p.id)}
-              onMouseLeave={() => setHover(null)}
-              onFocus={() => setHover(p.id)}
-              onBlur={() => setHover(null)}
+              onClick={(e) => {
+                // detail is 0 for a key press, which always opens.
+                if (touch.current && e.detail > 0) return;
+                if (p.id === "now") setHover("now");
+                else onPick(p.id);
+              }}
+              onPointerEnter={(e) => e.pointerType === "mouse" && setHover(p.id)}
+              onPointerLeave={(e) => e.pointerType === "mouse" && setHover(null)}
+              onFocus={(e) => e.currentTarget.matches(":focus-visible") && setHover(p.id)}
+              onBlur={() => !touch.current && setHover(null)}
             >
               <span
                 style={{
