@@ -11,6 +11,7 @@ import { ConfirmDeleteProvider } from "@/components/common/ConfirmDelete";
 // Each page is its own file, downloaded the first time it opens (or earlier,
 // in the background: lib/prefetch.ts), so opening the app downloads less.
 const Dashboard = lazy(PAGES["/dashboard"].code);
+const NetWorth = lazy(PAGES["/dashboard/net-worth"].code);
 const Transactions = lazy(PAGES["/transactions"].code);
 const Budgets = lazy(PAGES["/budgets"].code);
 const Investments = lazy(PAGES["/investments"].code);
@@ -87,6 +88,13 @@ export default function App() {
             <Route path="/" element={<Navigate to="/transactions" replace />} />
             <Route path="/dashboard" element={<Dashboard />} />
             <Route path="/dashboard/income" element={<Dashboard />} />
+            <Route path="/dashboard/accounts/new" element={<Dashboard />} />
+            <Route path="/dashboard/accounts/:id/edit" element={<Dashboard />} />
+            {/* Net worth history: the list, one record, and the record form */}
+            <Route path="/dashboard/net-worth" element={<NetWorth />} />
+            <Route path="/dashboard/net-worth/new" element={<NetWorth />} />
+            <Route path="/dashboard/net-worth/:id" element={<NetWorth />} />
+            <Route path="/dashboard/net-worth/:id/edit" element={<NetWorth />} />
             {/* Accounts merged into the Dashboard; keep old links working */}
             <Route path="/accounts" element={<Navigate to="/dashboard" replace />} />
             {/* /new and /:id/edit render the same Transactions page —

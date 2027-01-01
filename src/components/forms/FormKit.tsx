@@ -156,6 +156,7 @@ export function TextInput({
   autoFocus,
   inputMode,
   maxDecimals,
+  ariaLabel,
 }: {
   value?: string | number;
   onChange?: (v: string) => void;
@@ -167,6 +168,8 @@ export function TextInput({
   // When set, restrict input to a number with at most this many decimal places
   // (0 = integers only) and default to a numeric on-screen keyboard.
   maxDecimals?: number;
+  /** For an input with no label of its own, such as one line of a list. */
+  ariaLabel?: string;
 }) {
   const numeric = maxDecimals != null;
   const resolvedMode =
@@ -183,6 +186,7 @@ export function TextInput({
           onChange?.(numeric ? clampDecimals(e.target.value, maxDecimals) : e.target.value)
         }
         placeholder={placeholder}
+        aria-label={ariaLabel}
         autoFocus={autoFocus}
       />
     </span>
@@ -287,6 +291,7 @@ export function AmountInput({
   expression = false,
   open,
   onOpenChange,
+  ariaLabel,
 }: {
   value?: string | number;
   onChange?: (v: string) => void;
@@ -299,6 +304,7 @@ export function AmountInput({
   expression?: boolean;
   open?: boolean;
   onOpenChange?: (open: boolean) => void;
+  ariaLabel?: string;
 }) {
   const isMobile = useIsMobile();
   const raw = String(value ?? "");
@@ -341,6 +347,7 @@ export function AmountInput({
       <span className="fld-cur">{currency}</span>
       <input
         className="fld-input"
+        aria-label={ariaLabel}
         inputMode="decimal"
         value={raw}
         onChange={(e) =>
@@ -490,15 +497,20 @@ export function AmountKeypad({
 export function DateInput({
   value,
   onChange,
+  max,
 }: {
   value?: string;
   onChange?: (v: string) => void;
+  /** Latest day that can be picked, YYYY-MM-DD. */
+  max?: string;
 }) {
   return (
     <span className="fld">
       <input
         className="fld-input"
         type="date"
+        aria-label="Date"
+        max={max}
         value={value ?? ""}
         onChange={(e) => onChange?.(e.target.value)}
       />

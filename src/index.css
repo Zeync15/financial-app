@@ -684,6 +684,13 @@ body {
   font-style: normal;
   font-weight: 600;
 }
+/* A form's own problem, between the fields and the buttons. */
+.fm-error {
+  padding: 0 22px;
+}
+.fm-full .fm-error {
+  padding: 0 16px;
+}
 .field-hint {
   font-size: 11.5px;
   color: var(--t3);
@@ -1586,6 +1593,137 @@ body {
   }
 }
 
+/* ---------------- Net worth history (pages/NetWorth.tsx) ---------------- */
+/* Dashboard's Net worth card: a button that looks like the panel it was. */
+.worth-card {
+  display: block;
+  text-align: left;
+  font: inherit;
+  cursor: pointer;
+  transition: background 0.12s;
+}
+.worth-card:hover {
+  background: color-mix(in oklab, white 2%, var(--panel)) !important;
+}
+.worth-card:focus-visible,
+.nw-back:focus-visible,
+.nw-pt:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+.nw-back {
+  width: 44px;
+  height: 44px;
+  flex: 0 0 auto;
+  display: grid;
+  place-items: center;
+  padding: 0;
+  border: 0;
+  border-radius: 12px;
+  background: transparent;
+  color: var(--t1);
+  font-size: 18px;
+  cursor: pointer;
+}
+/* History on the left, the chosen record on the right. */
+.nw-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  gap: 16px;
+  align-items: start;
+}
+/* Too narrow for both: the chosen record goes on top, where a pick shows it. */
+@media (max-width: 960px) {
+  .nw-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .nw-detail {
+    order: -1;
+  }
+}
+.nw-row {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  width: 100%;
+  padding: 13px 18px;
+  border: 0;
+  border-bottom: 1px solid var(--line-soft);
+  background: transparent;
+  color: var(--t1);
+  font-family: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+.nw-row:last-child {
+  border-bottom: 0;
+}
+.nw-row:hover {
+  background: rgba(255, 255, 255, 0.03);
+}
+.nw-row.on {
+  background: color-mix(in oklab, var(--accent) 12%, transparent);
+}
+.nw-row:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: -2px;
+}
+.nw-line {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 14px;
+  padding: 9px 18px;
+  font-size: 14px;
+}
+/* A dot on the chart: the button is larger than the dot, so a finger can hit it. */
+.nw-pt {
+  position: absolute;
+  height: 44px;
+  transform: translate(-50%, -50%);
+  padding: 0;
+  border: 0;
+  border-radius: 12px;
+  background: transparent;
+  display: grid;
+  place-items: center;
+  cursor: pointer;
+}
+/* One line of a record in its form: name, amount, remove. */
+.nw-edit {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 200px 44px;
+  gap: 8px;
+  align-items: center;
+}
+@media (max-width: 767px) {
+  .nw-edit {
+    grid-template-columns: minmax(0, 1fr) 150px 40px;
+  }
+  .nw-edit .inc-remove {
+    width: 40px;
+  }
+}
+.nw-edit .inc-remove {
+  grid-area: auto;
+}
+.nw-past {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 8px 8px 8px 14px;
+  border: 1px solid rgba(250, 173, 20, 0.4);
+  border-radius: 10px;
+  background: rgba(250, 173, 20, 0.1);
+  font-size: 13px;
+  line-height: 1.45;
+}
+/* Nothing saved yet: the page's own button is the way in, so no second one. */
+.app-shell:has(.nw-empty) > .fab {
+  display: none;
+}
+
 /* ---------------- Form drawer (mobile bottom sheet for form modals) ---------------- */
 .fm-drawer .ant-drawer-content {
   background: var(--panel) !important;
@@ -1754,6 +1892,16 @@ body {
   font-variant-numeric: tabular-nums;
   margin-top: 6px;
   color: var(--t1);
+}
+/* Desktop: same look as Assets and Liabilities on the net worth card. */
+@media (min-width: 768px) {
+  .kpi-lbl {
+    font-size: clamp(12.5px, 1.46vw, 15px);
+  }
+  .kpi-val {
+    font-weight: 600;
+    letter-spacing: normal;
+  }
 }
 .stat-click {
   cursor: pointer;

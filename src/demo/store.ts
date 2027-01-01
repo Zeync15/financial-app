@@ -23,6 +23,7 @@ export const TABLES = [
   "recurring_transaction",
   "retirement_plan",
   "retirement_dividend",
+  "net_worth_record",
   "user_setting",
   "user_category_order",
 ] as const;
@@ -71,6 +72,7 @@ const DEFAULTS: Record<string, Row> = {
     balance_as_of: null,
   },
   retirement_dividend: { amount: null },
+  net_worth_record: { invested: null, lines: [] },
   user_setting: { value: null },
   user_category_order: {},
 };

@@ -275,6 +275,52 @@ export function seedDemo(db: Tables) {
     add("retirement_dividend", { user_id: U, account_id: epf.id, year: now.getFullYear() - 1 - i, rate }),
   );
 
+  // ── home and car: valued by hand now and then ──
+  const valued = (name: string, type: string, balance: number, institution: string, on: string) =>
+    add("financial_account", { user_id: U, name, type, balance, institution, updated_at: `${on}T04:00:00.000Z` });
+  valued("Home, Cheras", "home", 520000, "Condo, 850 sq ft", monthsAgo(4, 2));
+  valued("Myvi", "car", 38000, "", monthsAgo(4, 2));
+
+  // ── net worth history: the last four half-year marks, oldest first ──
+  const marks: string[] = [];
+  for (let y = now.getFullYear() - 3; y <= now.getFullYear(); y++) marks.push(day(y, 0, 1), day(y, 5, 30));
+  // Non-liquid and debts were only added later, as they would be by someone starting out.
+  const later: Record<number, { group: string; name: string; amount: number }[]> = {
+    2: [{ group: "nonliquid", name: "EPF", amount: 158200 }],
+    3: [
+      { group: "nonliquid", name: "EPF", amount: 172400 },
+      { group: "nonliquid", name: "Home, Cheras", amount: 510000 },
+      { group: "nonliquid", name: "Myvi", amount: 41000 },
+      { group: "debts", name: "Loans", amount: 289600 },
+    ],
+  };
+  // [current account, savings, fixed deposit, holdings, money put into investing]
+  const past = [
+    [3100, 9200, 10000, 47800, 42000],
+    [3650, 11400, 10000, 58900, 48000],
+    [2980, 13100, 20000, 66300, 62000],
+    [4420, 15600, 20000, 75100, 66000],
+  ];
+  marks
+    .filter((d) => d < today)
+    .slice(-4)
+    .forEach((record_date, i) => {
+      const [checking, save, fixed, holdings, invested] = past[i]! as [number, number, number, number, number];
+      add("net_worth_record", {
+        user_id: U,
+        record_date,
+        invested,
+        lines: [
+          { group: "bank", name: "Current Account", amount: checking },
+          { group: "bank", name: "Savings", amount: save },
+          { group: "bank", name: "Cash", amount: 150 + i * 20 },
+          { group: "investments", name: "Fixed Deposit", amount: fixed },
+          { group: "investments", name: "Holdings", amount: holdings },
+          ...(later[i] ?? []),
+        ],
+      });
+    });
+
   // ── settings ──
   add("user_setting", { user_id: U, key: "net_monthly_income", value: "7500" });
   add("user_setting", { user_id: U, key: "investments.cash_at_broker", value: "1250" });

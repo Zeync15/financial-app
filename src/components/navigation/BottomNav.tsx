@@ -82,7 +82,8 @@ export default function BottomNav() {
     });
   };
 
-  const activeKey = tabs.find((t) => t.route === location.pathname)?.key ?? "";
+  // By the first part, so a form or a page under a tab keeps it lit.
+  const activeKey = tabs.find((t) => t.route === "/" + location.pathname.split("/")[1])?.key ?? "";
 
   const handleTabClick = (tab: NavTab) => {
     if (tab.key === "more") {

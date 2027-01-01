@@ -9,6 +9,7 @@ import {
   PercentageOutlined,
 } from "@ant-design/icons";
 import { api } from "@/lib/api";
+import { canPay } from "@/lib/netWorth";
 import EmptyState from "@/components/common/EmptyState";
 import { RailCardsSkeleton } from "@/components/common/Skeleton";
 import PrivacyToggle from "@/components/common/PrivacyToggle";
@@ -317,6 +318,7 @@ interface InstalmentFormState {
 interface AccountLite {
   id: string;
   name: string;
+  type: string;
 }
 interface CategoryLite {
   id: string;
@@ -417,7 +419,7 @@ function AddInstalmentModal({
             <SelectInput
               value={state.accountId}
               onChange={(v) => set("accountId", v)}
-              options={accounts.map((a) => ({ value: a.id, label: a.name }))}
+              options={accounts.filter(canPay).map((a) => ({ value: a.id, label: a.name }))}
               placeholder="Select account"
             />
           </Field>
