@@ -140,6 +140,21 @@ export const liquidOf = (lines: NetWorthLine[]) => round2(assetsOf(lines) - grou
 export const recordBefore = (records: NetWorthRecord[], date: string, exceptId?: string) =>
   records.find((r) => r.date < date && r.id !== exceptId) ?? null;
 
+// The non-liquid things listed, to tell whether two lists hold the same ones.
+const nonLiquidNames = (lines: NetWorthLine[]) =>
+  lines
+    .filter((l) => l.group === "nonliquid")
+    .map((l) => l.name)
+    .sort()
+    .join("\n");
+
+/** Whether both list the same non-liquid things: a home added to the list isn't growth. */
+export const sameNonLiquid = (a: NetWorthLine[], b: NetWorthLine[]) => nonLiquidNames(a) === nonLiquidNames(b);
+
+/** The records before a date that total assets can be compared with, newest first. */
+export const comparableBefore = (records: NetWorthRecord[], lines: NetWorthLine[], date: string) =>
+  records.filter((r) => r.date < date && sameNonLiquid(r.lines, lines));
+
 /** "+ 25.57%", or "" when there is nothing to compare with. */
 export function pctChange(now: number, was: number): string {
   if (was <= 0) return "";

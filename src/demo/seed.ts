@@ -286,7 +286,11 @@ export function seedDemo(db: Tables) {
   for (let y = now.getFullYear() - 3; y <= now.getFullYear(); y++) marks.push(day(y, 0, 1), day(y, 5, 30));
   // Non-liquid and debts were only added later, as they would be by someone starting out.
   const later: Record<number, { group: string; name: string; amount: number }[]> = {
-    2: [{ group: "nonliquid", name: "EPF", amount: 158200 }],
+    1: [
+      { group: "nonliquid", name: "EPF", amount: 144600 },
+      { group: "nonliquid", name: "Home, Cheras", amount: 495000 },
+      { group: "nonliquid", name: "Myvi", amount: 45500 },
+    ],
     3: [
       { group: "nonliquid", name: "EPF", amount: 172400 },
       { group: "nonliquid", name: "Home, Cheras", amount: 510000 },
