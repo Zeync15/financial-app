@@ -9,6 +9,7 @@ import { MASK, amountsHidden, useAmountsHidden } from "@/lib/privacy";
 import {
   NET_WORTH_GROUPS,
   assetsOf,
+  comparableBefore,
   currentInvested,
   currentPosition,
   debtsOf,
@@ -17,13 +18,15 @@ import {
   pctChange,
   recordBefore,
   round2,
-  type NetWorthGroup,
+  sameNonLiquid,
+  type NetWorthLine,
   type NetWorthRecord,
 } from "@/lib/netWorth";
 import { useIsMobile } from "@/hooks/useIsMobile";
 import { useFabAction } from "@/hooks/useFabAction";
 import PrivacyToggle from "@/components/common/PrivacyToggle";
 import EmptyState from "@/components/common/EmptyState";
+import { SelectInput } from "@/components/forms/FormKit";
 import { Busy, Sk, SkGroups } from "@/components/common/Skeleton";
 import AssetsChart, { type AssetsPoint } from "@/components/dashboard/AssetsChart";
 import NetWorthRecordForm from "@/components/dashboard/NetWorthRecordForm";
@@ -86,24 +89,97 @@ async function loadData(): Promise<PageData> {
   return { records, flows, position: { accounts, portfolios, rates, loans, instalments, settings } };
 }
 
-// The names in a group, to tell whether two records list the same things.
-const namesIn = (r: NetWorthRecord, group: NetWorthGroup) =>
-  r.lines
-    .filter((l) => l.group === group)
-    .map((l) => l.name)
-    .sort()
-    .join("\n");
+// Liquid, non-liquid and the two together, each now and at the record compared with.
+const assetRows = (lines: NetWorthLine[], was: NetWorthLine[] | undefined) =>
+  [
+    { label: "Liquid", of: liquidOf },
+    { label: "Non-liquid", of: (l: NetWorthLine[]) => groupTotal(l, "nonliquid") },
+    { label: "Total assets", of: assetsOf, strong: true },
+  ].map(({ label, of, strong }) => ({ label, strong, value: of(lines), was: was && of(was) }));
 
-// One record: every line in its group, what was put in and the profit, then
-// the debts and the net worth.
+// "+ RM 25,677.09 · + 31.09%" in its color, or "No change".
+function Growth({ now, was }: { now: number; was: number }) {
+  const diff = round2(now - was);
+  return (
+    <span style={{ ...num, fontWeight: 600, color: diff === 0 ? "var(--t2)" : tone(diff) }}>
+      {diff === 0 ? "No change" : change(now, was)}
+    </span>
+  );
+}
+
+// What's owned now, liquid and not, and how much each grew since a record the user picks.
+function AssetsGrowth({ now, records, today }: { now: NetWorthLine[]; records: NetWorthRecord[]; today: string }) {
+  const [since, setSince] = useState("");
+  const choices = comparableBefore(records, now, today);
+  const from = choices.find((r) => r.id === since) ?? choices[0];
+  const notes: Record<string, string> = {
+    Liquid: "Bank, cash and investments",
+    "Non-liquid": now
+      .filter((l) => l.group === "nonliquid")
+      .map((l) => l.name)
+      .join(" · "),
+    "Total assets": "Liquid + non-liquid",
+  };
+  return (
+    <div className="flex flex-col" style={{ gap: 14, paddingBottom: 14, borderBottom: "1px solid var(--line-soft)" }}>
+      {from && (
+        <label className="nw-since flex items-center justify-between" style={{ gap: 12 }}>
+          <span style={{ color: "var(--t2)" }}>Growth since</span>
+          <span style={{ flex: "0 0 auto", width: 150 }}>
+            <SelectInput
+              value={from.id}
+              onChange={setSince}
+              options={choices.map((r) => ({ value: r.id, label: day(r.date) }))}
+            />
+          </span>
+        </label>
+      )}
+      {assetRows(now, from?.lines).map((r) => (
+        <div
+          key={r.label}
+          className="flex items-start justify-between"
+          style={{ gap: 14, ...(r.strong && { paddingTop: 14, borderTop: "1px solid var(--line-soft)" }) }}
+        >
+          <div style={{ minWidth: 0 }}>
+            <div style={{ fontWeight: r.strong ? 600 : 400 }}>{r.label}</div>
+            <div
+              style={{ marginTop: 2, fontSize: 12.5, color: "var(--t2)", overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}
+            >
+              {notes[r.label]}
+            </div>
+          </div>
+          <div style={{ flex: "0 0 auto", textAlign: "right" }}>
+            <div style={{ ...num, fontWeight: r.strong ? 700 : 600 }}>{rm(r.value)}</div>
+            {r.was != null && (
+              <div style={{ marginTop: 2, fontSize: 12.5 }}>
+                <Growth now={r.value} was={r.was} />
+              </div>
+            )}
+          </div>
+        </div>
+      ))}
+      {!from && (
+        <div style={{ fontSize: 12.5, color: "var(--t2)" }}>
+          No earlier record has the same non-liquid items, so there’s no growth to show yet.
+        </div>
+      )}
+    </div>
+  );
+}
+
+// One record: every line in its group, what was put in and the profit, total
+// assets and their growth, then the debts and the net worth.
 function RecordDetail({
   record,
   previous,
+  comparable,
   isMobile,
   onEdit,
 }: {
   record: NetWorthRecord;
   previous: NetWorthRecord | null;
+  /** The latest earlier record with the same non-liquid things; total assets compare with it. */
+  comparable: NetWorthRecord | undefined;
   isMobile: boolean;
   onEdit: () => void;
 }) {
@@ -157,7 +233,7 @@ function RecordDetail({
         // A home added to the list isn't growth, so non-liquid only compares like with like.
         const hadBefore =
           previous?.lines.some((l) => l.group === id) &&
-          (id !== "nonliquid" || namesIn(previous, id) === namesIn(record, id));
+          (id !== "nonliquid" || sameNonLiquid(previous.lines, record.lines));
         const diff = hadBefore ? round2(sum - groupTotal(previous!.lines, id)) : 0;
         const invested = id === "investments" ? record.invested : null;
         const profit = invested == null ? 0 : round2(sum - invested);
@@ -190,18 +266,7 @@ function RecordDetail({
                 </div>
               ))}
               {invested != null && (
-                <div
-                  className="flex flex-col"
-                  style={{
-                    margin: "6px 18px 4px",
-                    padding: "10px 14px",
-                    gap: 6,
-                    borderRadius: 10,
-                    background: "rgba(255,255,255,0.03)",
-                    border: "1px solid var(--line-soft)",
-                    fontSize: 13,
-                  }}
-                >
+                <div className="nw-box flex flex-col" style={{ margin: "6px 18px 4px" }}>
                   <div className="flex justify-between" style={{ gap: 12 }}>
                     <span style={{ color: "var(--t2)" }}>You put in</span>
                     <span style={{ ...num, fontWeight: 600 }}>{rm(invested)}</span>
@@ -213,18 +278,45 @@ function RecordDetail({
                 </div>
               )}
             </div>
+            {id === "nonliquid" && !missing && (
+              <div style={{ padding: "13px 18px", borderTop: "1px solid var(--line)" }}>
+                <div className="flex items-baseline justify-between" style={{ gap: 14 }}>
+                  <span style={{ fontSize: 14, fontWeight: 600 }}>Total assets</span>
+                  <span style={{ ...num, flex: "0 0 auto", fontSize: 17, fontWeight: 700 }}>{rm(assetsOf(record.lines))}</span>
+                </div>
+                {comparable ? (
+                  <div className="nw-box flex flex-col" style={{ marginTop: 12 }}>
+                    <div style={{ color: "var(--t2)" }}>Growth since {day(comparable.date)}</div>
+                    {assetRows(record.lines, comparable.lines).map((r) => (
+                      <div key={r.label} className="flex justify-between" style={{ gap: 12 }}>
+                        <span style={{ color: r.strong ? "var(--t1)" : "var(--t2)", fontWeight: r.strong ? 600 : 400 }}>
+                          {r.label}
+                        </span>
+                        <Growth now={r.value} was={r.was!} />
+                      </div>
+                    ))}
+                  </div>
+                ) : (
+                  previous && (
+                    <div style={{ marginTop: 4, fontSize: 12.5, color: "var(--t2)" }}>
+                      No earlier record has the same non-liquid items, so there’s no growth to show.
+                    </div>
+                  )
+                )}
+              </div>
+            )}
           </div>
         );
       })}
 
-      {(debts > 0 || nonLiquid > 0) && (
+      {debts > 0 && (
         <div
           className="flex items-baseline justify-between"
           style={{ gap: 14, padding: "15px 18px", borderTop: "1px solid var(--line)" }}
         >
           <span style={{ fontSize: 14, fontWeight: 600 }}>
-            {debts > 0 ? "Net worth" : "Liquid + non-liquid"}
-            {debts > 0 && nonLiquid <= 0 && (
+            Net worth
+            {nonLiquid <= 0 && (
               <span style={{ fontSize: 12.5, fontWeight: 400, color: "var(--t2)" }}> without non-liquid</span>
             )}
           </span>
@@ -336,6 +428,7 @@ export default function NetWorth() {
   };
 
   const total = liquidOf(now);
+  const hasNonLiquid = now.some((l) => l.group === "nonliquid");
   const debts = debtsOf(now);
   const net = round2(assetsOf(now) - debts);
   const last = records[0];
@@ -380,8 +473,9 @@ export default function NetWorth() {
           className="flex flex-col"
           style={{ gap: 10, marginTop: 18, paddingTop: 16, borderTop: "1px solid var(--line-soft)", fontSize: 14 }}
         >
+          {hasNonLiquid && <AssetsGrowth now={now} records={records} today={today} />}
           {[
-            { label: "Non-liquid", value: groupTotal(now, "nonliquid") },
+            ...(hasNonLiquid ? [] : [{ label: "Non-liquid", value: 0 }]),
             { label: "Debts", value: -debts },
             { label: "Net worth", value: net, strong: true },
           ].map((r) => (
@@ -511,6 +605,7 @@ export default function NetWorth() {
             <RecordDetail
               record={shown}
               previous={recordBefore(records, shown.date)}
+              comparable={comparableBefore(records, shown.lines, shown.date)[0]}
               isMobile={isMobile}
               onEdit={() => navigate(`${LIST}/${shown.id}/edit`, { replace: !isMobile })}
             />

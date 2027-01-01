@@ -1676,6 +1676,22 @@ body {
   padding: 9px 18px;
   font-size: 14px;
 }
+/* A few figures set apart in a record: put in and profit, growth. */
+.nw-box {
+  gap: 6px;
+  padding: 10px 14px;
+  border: 1px solid var(--line-soft);
+  border-radius: 10px;
+  background: rgba(255, 255, 255, 0.03);
+  font-size: 13px;
+}
+/* Desktop: the date picker sits in a list of figures, so it is shorter than in a form. */
+@media (min-width: 768px) {
+  .nw-since .fld-input,
+  .nw-since .fld-chev {
+    height: 36px;
+  }
+}
 /* A dot on the chart: the button is larger than the dot, so a finger can hit it. */
 .nw-pt {
   position: absolute;
