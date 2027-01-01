@@ -760,6 +760,37 @@ body {
   padding-left: 48px;
 }
 
+/* One line of other income in the Monthly income form (Dashboard). */
+.inc-line {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 134px 142px 44px;
+  grid-template-areas: "name amount counted remove";
+  gap: 8px;
+  align-items: center;
+}
+@media (max-width: 767px) {
+  .inc-line {
+    grid-template-columns: minmax(0, 1fr) 96px 44px;
+    grid-template-areas: "name name remove" "amount counted counted";
+    margin-bottom: 8px;
+  }
+}
+.inc-remove {
+  grid-area: remove;
+  width: 44px;
+  height: 44px;
+  display: grid;
+  place-items: center;
+  border: 0;
+  border-radius: 10px;
+  background: transparent;
+  color: var(--t2);
+  cursor: pointer;
+}
+.inc-remove:hover {
+  color: var(--neg);
+}
+
 /* Form that fits the screen (Modal `fill` + FormBody `fill`): the fields and
    the footer stay put and only `.fm-scroll` scrolls, in the space left. */
 .fm-full.fm-fill {
