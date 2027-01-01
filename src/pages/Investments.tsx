@@ -29,6 +29,7 @@ import {
   type SymbolMatch,
 } from "@/lib/priceService";
 import { getRatesToMYR, peekRatesToMYR } from "@/lib/fxService";
+import { CASH_DATE_KEY, CASH_KEY, cashAtBroker } from "@/lib/netWorth";
 import {
   Modal,
   FormBody,
@@ -117,8 +118,6 @@ const TYPE_COLORS: Record<string, string> = {
 };
 const CUR_COLORS = ["#1ec98a", "#faad14", "#1677ff", "#ff6b6b", "#9aa3ad"];
 
-const CASH_KEY = "investments.cash_at_broker";
-const CASH_DATE_KEY = "investments.cash_as_of";
 
 // Every money amount on the page goes through `fmt`, so hiding amounts here
 // turns "RM 1,234.56" into "RM ••••" and "+ RM 12.00" into "+ RM ••••".
@@ -1358,7 +1357,7 @@ export default function Investments() {
   const deposits = useMemo(() => {
     const deposited = flows.filter((f) => f.kind === "deposit").reduce((s, f) => s + Number(f.amount), 0);
     const withdrawn = flows.filter((f) => f.kind === "withdraw").reduce((s, f) => s + Number(f.amount), 0);
-    const cash = Number(settings[CASH_KEY] ?? 0) || 0;
+    const cash = cashAtBroker(settings);
     const net = deposited - withdrawn;
     const profit = totals.value + cash - net;
     return { deposited, withdrawn, cash, cashAsOf: settings[CASH_DATE_KEY] ?? null, net, profit };

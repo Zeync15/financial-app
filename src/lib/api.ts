@@ -14,6 +14,7 @@ import {
   type LoanEvent,
 } from "./loanCalculations";
 import { firstOccurrenceOnOrAfter, lastOccurrenceForTerm } from "./recurrence";
+import type { NetWorthLine, NetWorthRecord } from "./netWorth";
 
 // ─── helpers ──────────────────────────────────────────────────────────────
 function unwrap<T>(res: { data: T | null; error: { message: string } | null }): T {
@@ -39,7 +40,7 @@ const today = () => ymdLocal(new Date());
 type Body = Record<string, any>;
 
 // ─── accounts ───────────────────────────────────────────────────────────────
-const ACCOUNT_COLS = "id, name, type, currency, institution, balance, isActive:is_active, createdAt:created_at";
+const ACCOUNT_COLS = "id, name, type, currency, institution, balance, isActive:is_active, createdAt:created_at, updatedAt:updated_at";
 
 async function listAccounts() {
   return unwrap(await supabase.from("financial_account").select(ACCOUNT_COLS).order("created_at"));
@@ -882,6 +883,44 @@ async function saveRetirementDividend(accountId: string, b: Body) {
   );
 }
 
+// ─── net worth records ──────────────────────────────────────────────────────
+// A dated, frozen copy of what the user owned and owed (lib/netWorth.ts). The
+// whole record is one row, so a save needs no RPC.
+const NET_WORTH_COLS = "id, date:record_date, invested, lines";
+
+const toNetWorthRecord = (r: any): NetWorthRecord => ({
+  id: r.id,
+  date: r.date,
+  invested: r.invested == null ? null : Number(r.invested),
+  lines: (r.lines as NetWorthLine[]).map((l) => ({ ...l, amount: Number(l.amount) })),
+});
+
+async function listNetWorthRecords() {
+  const rows = unwrap(
+    await supabase.from("net_worth_record").select(NET_WORTH_COLS).order("record_date", { ascending: false }),
+  ) as any[];
+  return rows.map(toNetWorthRecord);
+}
+
+async function saveNetWorthRecord(id: string | undefined, b: Body) {
+  const row = { record_date: b.date, invested: b.invested ?? null, lines: b.lines };
+  const res = id
+    ? await supabase
+        .from("net_worth_record")
+        .update({ ...row, updated_at: nowIso() })
+        .eq("id", id)
+        .select(NET_WORTH_COLS)
+        .single()
+    : await supabase
+        .from("net_worth_record")
+        .insert({ ...row, user_id: await getUserId() })
+        .select(NET_WORTH_COLS)
+        .single();
+  // One record a day: another tab or phone got there first.
+  if (res.error?.code === "23505") throw new Error("You already have a record for that date.");
+  return toNetWorthRecord(unwrap(res as any));
+}
+
 // ─── user settings (key/value) ─────────────────────────────────────────────
 async function listSettings(): Promise<Record<string, string>> {
   const rows = unwrap(
@@ -1011,6 +1050,12 @@ async function route(method: "GET" | "POST" | "PUT" | "DELETE", path: string, bo
       if (method === "POST" && p1 && p2 === "dividends") return saveRetirementDividend(p1, body!);
       if (method === "POST") return saveRetirement(body!);
       if (method === "DELETE" && p2 === "dividends") return deleteRow("retirement_dividend", p3!);
+      break;
+
+    case "net-worth-records":
+      if (method === "GET") return listNetWorthRecords();
+      if (method === "POST" || method === "PUT") return saveNetWorthRecord(p1, body!);
+      if (method === "DELETE") return deleteRow("net_worth_record", p1!);
       break;
 
     case "settings":

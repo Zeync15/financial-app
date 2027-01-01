@@ -13,11 +13,23 @@ interface PageEntry {
   data: string[];
 }
 
-// Keyed by the route's first segment. App.tsx lazy-loads the pages from `code`.
+// Keyed by the route, or by its first segment for the pages under it. App.tsx lazy-loads the pages from `code`.
 export const PAGES = {
   "/dashboard": {
     code: () => import("@/pages/Dashboard"),
-    data: ["/dashboard", "/accounts", "/loans", "/instalments", "/portfolios", "/settings"],
+    data: ["/dashboard", "/accounts", "/loans", "/instalments", "/portfolios", "/settings", "/net-worth-records"],
+  },
+  "/dashboard/net-worth": {
+    code: () => import("@/pages/NetWorth"),
+    data: [
+      "/net-worth-records",
+      "/accounts",
+      "/loans",
+      "/instalments",
+      "/portfolios",
+      "/investment-flows",
+      "/settings",
+    ],
   },
   "/transactions": { code: () => import("@/pages/Transactions"), data: ["/transactions", "/categories"] },
   "/budgets": { code: () => import("@/pages/Budgets"), data: ["/budgets", "/categories"] },
@@ -35,8 +47,8 @@ export const PAGES = {
 type PageKey = keyof typeof PAGES;
 
 function entryFor(pathname: string): PageEntry | undefined {
-  const key = ("/" + (pathname.split("/")[1] ?? "")) as PageKey;
-  return PAGES[key];
+  const first = "/" + (pathname.split("/")[1] ?? "");
+  return PAGES[pathname as PageKey] ?? PAGES[first as PageKey];
 }
 
 /** Download a page's code (no data). Safe to call often: the browser caches it. */

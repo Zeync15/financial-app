@@ -13,6 +13,8 @@ export const ACCOUNT_TYPE_EMOJI: Record<string, string> = {
   tabung_haji: "kaaba",
   gold: "coin",
   retirement: "beach_with_umbrella",
+  home: "house",
+  car: "automobile",
   receivable: "handshake",
   investment: "chart_increasing",
   loan: "scroll",

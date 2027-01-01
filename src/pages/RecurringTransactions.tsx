@@ -7,6 +7,7 @@ import {
   SyncOutlined,
 } from "@ant-design/icons";
 import { api } from "@/lib/api";
+import { canPay } from "@/lib/netWorth";
 import { useIsMobile } from "@/hooks/useIsMobile";
 import { useFabAction } from "@/hooks/useFabAction";
 import CategoryIcon from "@/components/common/CategoryIcon";
@@ -57,6 +58,7 @@ interface Recurring {
 interface AccountLite {
   id: string;
   name: string;
+  type: string;
 }
 interface CategoryLite {
   id: string;
@@ -209,7 +211,7 @@ function RecurringForm({
             <SelectInput
               value={state.accountId}
               onChange={(v) => set("accountId", v)}
-              options={accounts.map((a) => ({ value: a.id, label: a.name }))}
+              options={accounts.filter(canPay).map((a) => ({ value: a.id, label: a.name }))}
               placeholder="Select account"
             />
           </Field>

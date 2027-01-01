@@ -211,6 +211,9 @@ export default function DashboardLayout() {
     location.pathname === "/transactions/new" ||
     location.pathname === "/investments/new" ||
     location.pathname === "/dashboard/income" ||
+    location.pathname === "/dashboard/accounts/new" ||
+    // One record, or its form: both are about that record, not adding another.
+    location.pathname.startsWith("/dashboard/net-worth/") ||
     location.pathname === "/loans/new" ||
     location.pathname === "/retirement/new" ||
     location.pathname.endsWith("/edit") ||
@@ -316,7 +319,8 @@ export default function DashboardLayout() {
             <Menu
               theme="dark"
               mode="inline"
-              selectedKeys={[location.pathname]}
+              // By the first part, so a page under it (Net worth history) keeps it lit.
+              selectedKeys={["/" + location.pathname.split("/")[1]]}
               items={topMenuItems}
               onClick={handleTopMenuClick}
               style={{ background: "transparent", borderInlineEnd: "none" }}

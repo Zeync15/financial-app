@@ -2,6 +2,7 @@ import { useEffect, useMemo, useState } from "react";
 import { message } from "antd";
 import dayjs from "dayjs";
 import { api } from "@/lib/api";
+import { canPay } from "@/lib/netWorth";
 import {
   Modal,
   FormBody,
@@ -23,6 +24,7 @@ import CategoryGrid from "@/components/common/CategoryGrid";
 interface Account {
   id: string;
   name: string;
+  type: string;
 }
 
 interface Category {
@@ -208,7 +210,7 @@ export default function AddTransactionForm({
               <SelectInput
                 value={state.accountId}
                 onChange={(v) => set("accountId", v)}
-                options={accounts.map((a) => ({ value: a.id, label: a.name }))}
+                options={accounts.filter(canPay).map((a) => ({ value: a.id, label: a.name }))}
                 placeholder="Select account"
               />
             </Field>
@@ -235,7 +237,7 @@ export default function AddTransactionForm({
               value={state.transferToId}
               onChange={(v) => set("transferToId", v)}
               options={accounts
-                .filter((a) => a.id !== state.accountId)
+                .filter((a) => canPay(a) && a.id !== state.accountId)
                 .map((a) => ({ value: a.id, label: a.name }))}
               placeholder="Select destination"
             />
